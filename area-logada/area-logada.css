@@ -136,3 +136,10 @@ a{color:inherit}
 .al-rodape p{margin:0;color:rgba(255,255,255,.55);font-size:13px}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Pix */
+.al-pix{text-align:center;padding:8px 0}
+.al-pix-rotulo{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);margin:0 0 8px}
+.al-pix-chave{font-size:28px;font-weight:700;margin:0 0 6px;word-break:break-word}
+.al-pix-fav{color:var(--cinza);margin:0 0 22px}
+.al-pix-nota{min-height:1.4em;margin:14px 0 0;font-size:14.5px;color:var(--cinza)}

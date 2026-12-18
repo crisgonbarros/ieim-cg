@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dízimos e ofertas | IEIM Campo Grande</title>
+<meta name="description" content="Chave Pix da IEIM Campo Grande para dízimos e ofertas.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#040405">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/area-logada/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IEIM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Dízimos e ofertas | IEIM Campo Grande">
+<meta property="og:description" content="Chave Pix da IEIM Campo Grande para dízimos e ofertas.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.irmaosmenonitas.com.br/img/og_ieim.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/area-logada/area-logada.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<script src="/avisos.js"></script>
+<script src="/menu.js"></script>
+<main class="al-fundo">
+<div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
+
+<div class="al-nav" id="barra"></div>
+<div class="al-topo largo"><span class="sobre">Contribua</span><h1>Dízimos e ofertas</h1><p>Contribua pelo Pix. A chave é o CNPJ da igreja.</p></div>
+<section class="al-caixa larga">
+<div id="aviso" class="al-aviso" hidden role="alert"></div>
+<div class="al-pix">
+<p class="al-pix-rotulo">Chave Pix · CNPJ</p>
+<p class="al-pix-chave">26.856.633/0001-90</p>
+<p class="al-pix-fav">Igreja Evangélica Irmãos Menonitas</p>
+<button class="al-botao" id="copiar" type="button">Copiar chave Pix</button>
+<p class="al-pix-nota" id="nota" aria-live="polite"></p>
+</div>
+</section>
+</main>
+<footer class="al-rodape">
+<img src="/img/logo_ieim_completo_branco.svg" alt="Igreja Evangélica Irmãos Menonitas" width="150">
+<nav aria-label="Rodapé"><a href="/privacidade/">Privacidade</a><a href="/cookies/">Cookies</a><a href="/termos/">Termos</a></nav>
+<p>Igreja Evangélica Irmãos Menonitas · CNPJ 26.856.633/0001-90<br>Rua Camapuã, 141, Amambaí, Campo Grande/MS · CEP 79008-270</p>
+</footer>
+<script src="/area-logada/area-logada.js"></script>
+<script>
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var CHAVE = '26856633000190';
+  function copiado() {
+    $('copiar').textContent = 'Chave copiada'; $('nota').textContent = 'Agora é só colar no app do seu banco.';
+    setTimeout(function () { $('copiar').textContent = 'Copiar chave Pix'; $('nota').textContent = ''; }, 2600);
+  }
+  function reserva() {
+    var t = document.createElement('textarea'); t.value = CHAVE; t.setAttribute('readonly', '');
+    t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); copiado(); } catch (e) { $('nota').textContent = 'Não consegui copiar. A chave é 26.856.633/0001-90.'; }
+    document.body.removeChild(t);
+  }
+  $('copiar').addEventListener('click', function () {
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(CHAVE).then(copiado, reserva); else reserva();
+  });
+  AL.exigirSessao().then(function (u) { AL.barra($('barra'), u, 'pix'); }).catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
+})();
+</script>
+</body>
+</html>
