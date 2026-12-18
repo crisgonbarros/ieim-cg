@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Como você está | IEIM Campo Grande</title>
+<meta name="description" content="Conte aos pastores como você está se sentindo.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#040405">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/area-logada/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IEIM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Como você está | IEIM Campo Grande">
+<meta property="og:description" content="Conte aos pastores como você está se sentindo.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.irmaosmenonitas.com.br/img/og_ieim.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/area-logada/area-logada.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<script src="/avisos.js"></script>
+<script src="/menu.js"></script>
+<main class="al-fundo">
+<div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
+
+<div class="al-nav" id="barra"></div>
+<div class="al-topo largo"><span class="sobre">Cuidado pastoral</span><h1>Como você está se sentindo hoje?</h1><p>Só os pastores recebem esta mensagem. Você escolhe se envia com o seu nome ou sem ele.</p></div>
+<section class="al-caixa larga">
+<div id="aviso" class="al-aviso" hidden role="alert"></div>
+<div class="al-abas" role="tablist" id="abas" hidden>
+<button type="button" role="tab" aria-selected="true" data-k="enviar">Responder</button>
+<button type="button" role="tab" aria-selected="false" data-k="recebidos">Recebidos</button>
+</div>
+<div id="painelEnviar">
+<form id="form" novalidate>
+<div class="al-campo"><span class="al-rotulo">Escolha uma opção</span><div class="al-opcoes" id="opcoes" role="radiogroup" aria-label="Como você está se sentindo"></div></div>
+<div class="al-campo"><label for="texto">Quer contar mais? <span class="opc">(opcional)</span></label><textarea id="texto" rows="4" maxlength="600" placeholder="Escreva se quiser"></textarea></div>
+<div class="al-campo"><label class="al-marca"><input type="checkbox" id="anonimo"> Enviar sem o meu nome</label><span class="dica">Sem o nome, os pastores não veem quem enviou. Se você precisar de uma conversa, procure um pastor.</span></div>
+<button class="al-botao cheio" id="enviar" type="submit">Enviar</button>
+</form>
+</div>
+<div id="painelRecebidos" hidden><ul class="al-lista" id="lista"><li class="al-vazio">Carregando...</li></ul></div>
+</section>
+</main>
+<footer class="al-rodape">
+<img src="/img/logo_ieim_completo_branco.svg" alt="Igreja Evangélica Irmãos Menonitas" width="150">
+<nav aria-label="Rodapé"><a href="/privacidade/">Privacidade</a><a href="/cookies/">Cookies</a><a href="/termos/">Termos</a></nav>
+<p>Igreja Evangélica Irmãos Menonitas · CNPJ 26.856.633/0001-90<br>Rua Camapuã, 141, Amambaí, Campo Grande/MS · CEP 79008-270</p>
+</footer>
+<script src="/area-logada/area-logada.js"></script>
+<script>
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var OPCOES = ['Muito bem', 'Bem', 'Cansado(a)', 'Ansioso(a)', 'Triste', 'Preciso de ajuda'], escolha = '';
+  OPCOES.forEach(function (o) {
+    var b = AL.el('button', { type: 'button', classe: 'al-opcao', texto: o, role: 'radio', 'aria-checked': 'false' });
+    b.addEventListener('click', function () {
+      escolha = o;
+      Array.prototype.forEach.call($('opcoes').children, function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+    });
+    $('opcoes').appendChild(b);
+  });
+  $('form').addEventListener('submit', function (ev) {
+    ev.preventDefault(); AL.esconder($('aviso'));
+    if (!escolha) { AL.mostrar($('aviso'), 'erro', 'Escolha como você está se sentindo.'); return; }
+    $('enviar').disabled = true; $('enviar').textContent = 'Enviando...';
+    AL.chamar('sentimento', { opcao: escolha, texto: $('texto').value.trim(), anonimo: $('anonimo').checked }).then(function () {
+      escolha = ''; $('texto').value = ''; $('anonimo').checked = false;
+      Array.prototype.forEach.call($('opcoes').children, function (x) { x.setAttribute('aria-checked', 'false'); });
+      AL.mostrar($('aviso'), 'ok', 'Mensagem enviada. Deus cuide de você.');
+    }).catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); })
+      .then(function () { $('enviar').disabled = false; $('enviar').textContent = 'Enviar'; });
+  });
+
+  function desenhar(lista) {
+    var ul = $('lista'); AL.limpar(ul);
+    if (!lista.length) { ul.appendChild(AL.el('li', { classe: 'al-vazio', texto: 'Nenhuma mensagem nos últimos 60 dias.' })); return; }
+    lista.forEach(function (x) {
+      var quem = x.anonimo ? 'Anônimo' : x.nome + (x.igreja ? ' · Igreja ' + x.igreja : '');
+      var filhos = [AL.el('h3', { texto: x.opcao }), AL.el('p', { classe: 'meta', texto: quem + ' · ' + x.quando })];
+      if (x.texto) filhos.push(AL.el('p', { classe: 'texto', texto: x.texto }));
+      ul.appendChild(AL.el('li', { classe: 'al-item' }, filhos));
+    });
+  }
+  $('abas').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    var k = b.dataset.k;
+    Array.prototype.forEach.call($('abas').children, function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+    $('painelEnviar').hidden = k !== 'enviar'; $('painelRecebidos').hidden = k !== 'recebidos';
+    if (k === 'recebidos') { AL.esconder($('aviso')); AL.chamar('sentimentosRecebidos').then(function (r) { desenhar(r.sentimentos); }).catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); }); }
+  });
+  AL.exigirSessao().then(function (u) {
+    AL.barra($('barra'), u, 'cuidado');
+    if (u.perfis.some(function (p) { return p.perfil === 'pastor(a)'; })) $('abas').hidden = false;
+  }).catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
+})();
+</script>
+</body>
+</html>

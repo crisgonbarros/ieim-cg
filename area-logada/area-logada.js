@@ -99,7 +99,7 @@
       return AL.chamar('sair').catch(function () {}).then(function () { AL.limparSessao(); location.replace('/area-logada/entrar/'); });
     },
 
-    /* Barra de navegação interna. atual: 'inicio' | 'aniversariantes' | 'pix' | 'administracao' */
+    /* Barra de navegação interna. atual: 'inicio' | 'aniversariantes' | 'oracao' | 'cuidado' | 'pix' | 'administracao' */
     barra: function (no, u, atual) {
       AL.limpar(no);
       var link = function (id, href, txt) {
@@ -109,6 +109,8 @@
       };
       link('inicio', '/area-logada/', 'Início');
       link('aniversariantes', '/area-logada/aniversariantes/', 'Aniversariantes');
+      link('oracao', '/area-logada/oracao/', 'Oração');
+      link('cuidado', '/area-logada/como-voce-esta/', 'Como você está');
       link('pix', '/area-logada/pix/', 'Contribuir');
       if (u.admin && (u.admin.aprovar || u.admin.validar)) link('administracao', '/area-logada/administracao/', 'Administração');
       no.appendChild(AL.el('button', { type: 'button', classe: 'sai', texto: 'Sair', onclick: AL.sair }));

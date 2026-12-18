@@ -58,6 +58,8 @@
     if (u.validacao === 'recusado') { $('faixa').hidden = false; $('faixa').textContent = 'O seu cadastro está como visitante/frequentador. Para ajustar, fale com a diretoria.'; }
     var c = $('cartoes');
     c.appendChild(AL.el('a', { classe: 'al-cartao', href: '/area-logada/aniversariantes/' }, [AL.el('b', { texto: 'Aniversariantes' }), AL.el('span', { texto: 'Quem faz aniversário hoje, na semana e no mês.' })]));
+    c.appendChild(AL.el('a', { classe: 'al-cartao', href: '/area-logada/oracao/' }, [AL.el('b', { texto: 'Pedidos de oração' }), AL.el('span', { texto: 'Envie um pedido e os pastores oram por você.' })]));
+    c.appendChild(AL.el('a', { classe: 'al-cartao', href: '/area-logada/como-voce-esta/' }, [AL.el('b', { texto: 'Como você está' }), AL.el('span', { texto: 'Conte aos pastores como você está se sentindo hoje.' })]));
     c.appendChild(AL.el('a', { classe: 'al-cartao', href: '/area-logada/pix/' }, [AL.el('b', { texto: 'Dízimos e ofertas' }), AL.el('span', { texto: 'Chave Pix da igreja, com botão para copiar.' })]));
     if (u.admin.aprovar || u.admin.validar) c.appendChild(AL.el('a', { classe: 'al-cartao', href: '/area-logada/administracao/' }, [AL.el('b', { texto: 'Administração' }), AL.el('span', { texto: u.admin.aprovar ? 'Aprovações, validação de membros e usuários.' : 'Validação de membros.' })]));
     AL.parabens(u);
