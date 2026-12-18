@@ -113,6 +113,14 @@
     l.forEach(function (f) { ul.appendChild(cartao(f, abaAtual)); });
   }
 
+  function pendente(f) { return f.status === 'pendente' || f.validacao === 'pendente'; }
+  function ordenar(l) {
+    return l.slice().sort(function (a, b) {
+      var pa = pendente(a) ? 0 : 1, pb = pendente(b) ? 0 : 1;
+      return (pa - pb) || a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' });
+    });
+  }
+
   function abas() {
     var no = $('abas'); AL.limpar(no);
     var def = [];
@@ -131,7 +139,7 @@
     AL.esconder($('aviso'));
     var p = [AL.chamar('pendencias')];
     if (eu.admin.usuarios) p.push(AL.chamar('usuarios'));
-    return Promise.all(p).then(function (r) { pend = r[0]; todos = r[1] ? r[1].usuarios : []; abas(); desenhar(); })
+    return Promise.all(p).then(function (r) { pend = r[0]; todos = r[1] ? ordenar(r[1].usuarios) : []; abas(); desenhar(); })
       .catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
   }
 
