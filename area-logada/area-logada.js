@@ -19,6 +19,35 @@
   function guardar(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* sem armazenamento */ } }
   function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
+  function svg(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+  var ICONES = {
+    inicio: svg('<path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.8 9.8V19a1 1 0 0 0 1 1h10.4a1 1 0 0 0 1-1V9.8"/><path d="M10 20v-5h4v5"/>'),
+    avisos: svg('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 1.7H4.4z"/><path d="M10 20.6a2.1 2.1 0 0 0 4 0"/>'),
+    oracao: svg('<path d="M12 20.2s-7.3-4.5-7.3-10.3A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.3 2.5c0 5.8-7.3 10.3-7.3 10.3z"/>'),
+    biblia: svg('<path d="M5 4.5h10.6A2.4 2.4 0 0 1 18 6.9V20H7.4A2.4 2.4 0 0 1 5 17.6z"/><path d="M5 17.6A2.4 2.4 0 0 1 7.4 15.2H18"/><path d="M10 8.5h4M12 6.5v4"/>'),
+    mais: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>',
+    aniversariantes: svg('<path d="M4 20h16v-6.2a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/><path d="M4 16.2c2 1.4 3.4 1.4 4 .6.8-1 2.3-1 3.2 0 .9 1 2.5 1 3.4 0 .8-.9 2.3-.9 3.2.2.5.6 1 .8 2.2.1"/><path d="M12 11.8V8.6"/><path d="M12 3.8c1 1 1.1 2.3 0 3.2-1.1-.9-1-2.2 0-3.2z"/>'),
+    cuidado: svg('<circle cx="12" cy="12" r="8.6"/><path d="M8.6 14.2a4.4 4.4 0 0 0 6.8 0"/><path d="M9.2 9.7h.01M14.8 9.7h.01"/>'),
+    pix: svg('<rect x="3.2" y="6" width="17.6" height="12.5" rx="3"/><path d="M3.2 10.2h17.6"/><path d="M16.2 14.4h1.6"/>'),
+    administracao: svg('<path d="M12 3.4 19 6v5.4c0 4.3-2.9 7.7-7 9.2-4.1-1.5-7-4.9-7-9.2V6z"/><path d="m9 12 2.2 2.2L15.2 10"/>'),
+    voltar: svg('<path d="M14.5 5.5 8 12l6.5 6.5"/>'),
+    sair: svg('<path d="M10 4.6H6.6A1.6 1.6 0 0 0 5 6.2v11.6a1.6 1.6 0 0 0 1.6 1.6H10"/><path d="m14.2 8 4 4-4 4M18.2 12H9.6"/>')
+  };
+  // Itens fixos da barra. A Bíblia entra quando existir (pronto: true).
+  var PRINCIPAL = [
+    { id: 'inicio', href: '/area-logada/', txt: 'Início', ic: ICONES.inicio },
+    { id: 'avisos', href: '/area-logada/avisos/', txt: 'Avisos', ic: ICONES.avisos },
+    { id: 'oracao', href: '/area-logada/oracao/', txt: 'Oração', ic: ICONES.oracao },
+    { id: 'biblia', href: '/area-logada/biblia/', txt: 'Bíblia', ic: ICONES.biblia, pronto: false }
+  ];
+  // Itens do painel "Mais".
+  var MAIS = [
+    { id: 'aniversariantes', href: '/area-logada/aniversariantes/', txt: 'Aniversariantes', ic: ICONES.aniversariantes },
+    { id: 'cuidado', href: '/area-logada/como-voce-esta/', txt: 'Como você está', ic: ICONES.cuidado },
+    { id: 'pix', href: '/area-logada/pix/', txt: 'Dízimos e ofertas', ic: ICONES.pix },
+    { id: 'administracao', href: '/area-logada/administracao/', txt: 'Administração', ic: ICONES.administracao, admin: true }
+  ];
+
   var AL = {
     MESES: MESES,
     token: function () { return ler('ieim_token'); },
@@ -99,22 +128,59 @@
       return AL.chamar('sair').catch(function () {}).then(function () { AL.limparSessao(); location.replace('/area-logada/entrar/'); });
     },
 
-    /* Barra de navegação interna. atual: 'inicio' | 'aniversariantes' | 'oracao' | 'cuidado' | 'pix' | 'administracao' */
+    /* Menu do aplicativo: barra embaixo no celular, lateral em tela grande. 'Mais' abre um painel com o restante.
+       atual: 'inicio' | 'avisos' | 'oracao' | 'aniversariantes' | 'cuidado' | 'pix' | 'administracao' */
     desenharBarra: function (no, admin, atual) {
+      AL.limparMais();
       AL.limpar(no);
-      var link = function (id, href, txt) {
-        var a = AL.el('a', { href: href, texto: txt });
-        if (id === atual) a.setAttribute('aria-current', 'page');
+      PRINCIPAL.forEach(function (i) {
+        if (i.pronto === false) return;
+        var a = AL.el('a', { href: i.href, classe: 'al-tab' });
+        a.innerHTML = i.ic + '<span></span>'; a.lastChild.textContent = i.txt;
+        if (i.id === atual) a.setAttribute('aria-current', 'page');
         no.appendChild(a);
+      });
+      var dentroDeMais = MAIS.some(function (i) { return i.id === atual; });
+      var mais = AL.el('button', { type: 'button', classe: 'al-tab', id: 'al-mais-btn', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-controls': 'al-mais' });
+      mais.innerHTML = ICONES.mais + '<span>Mais</span>';
+      if (dentroDeMais) mais.setAttribute('aria-current', 'page');
+      no.appendChild(mais);
+
+      var veu = AL.el('div', { classe: 'al-mais-veu', id: 'al-mais-veu', hidden: '' });
+      var folha = AL.el('div', { classe: 'al-mais', id: 'al-mais', role: 'menu', 'aria-label': 'Mais opções', hidden: '' });
+      var item = function (tag, attrs, ic, txt) {
+        var e = AL.el(tag, attrs); e.setAttribute('role', 'menuitem');
+        e.innerHTML = ic + '<span></span>'; e.lastChild.textContent = txt; return e;
       };
-      link('inicio', '/area-logada/', 'Início');
-      link('aniversariantes', '/area-logada/aniversariantes/', 'Aniversariantes');
-      link('oracao', '/area-logada/oracao/', 'Oração');
-      link('cuidado', '/area-logada/como-voce-esta/', 'Como você está');
-      link('pix', '/area-logada/pix/', 'Contribuir');
-      if (admin) link('administracao', '/area-logada/administracao/', 'Administração');
-      no.appendChild(AL.el('button', { type: 'button', classe: 'sai', texto: 'Sair', onclick: AL.sair }));
+      MAIS.forEach(function (i) {
+        if (i.admin && !admin) return;
+        var a = item('a', { href: i.href }, i.ic, i.txt);
+        if (i.id === atual) a.setAttribute('aria-current', 'page');
+        folha.appendChild(a);
+      });
+      folha.appendChild(AL.el('div', { classe: 'sep', role: 'separator' }));
+      folha.appendChild(item('a', { href: '/' }, ICONES.voltar, 'Voltar ao site'));
+      folha.appendChild(item('button', { type: 'button', onclick: AL.sair }, ICONES.sair, 'Sair'));
+      document.body.appendChild(veu); document.body.appendChild(folha);
+
+      var fechar = function (volta) {
+        folha.hidden = true; veu.hidden = true; mais.setAttribute('aria-expanded', 'false');
+        document.removeEventListener('keydown', tecla);
+        if (volta) mais.focus();
+      };
+      var tecla = function (ev) { if (ev.key === 'Escape') fechar(true); };
+      mais.addEventListener('click', function () {
+        if (!folha.hidden) { fechar(false); return; }
+        folha.hidden = false; veu.hidden = false; mais.setAttribute('aria-expanded', 'true');
+        document.addEventListener('keydown', tecla);
+        var primeiro = folha.querySelector('a,button'); if (primeiro) primeiro.focus();
+      });
+      veu.addEventListener('click', function () { fechar(false); });
       no.dataset.admin = admin ? '1' : '0';
+    },
+
+    limparMais: function () {
+      ['al-mais', 'al-mais-veu'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
     },
 
     /* Resposta do servidor: só redesenha se o item Administração mudou em relação ao que já está na tela. */
@@ -129,7 +195,7 @@
       var no = document.getElementById('barra');
       if (!no || !AL.token()) return;
       var c = location.pathname.replace(/\/+$/, '').split('/').pop();
-      var atual = { 'area-logada': 'inicio', aniversariantes: 'aniversariantes', oracao: 'oracao', 'como-voce-esta': 'cuidado', pix: 'pix', administracao: 'administracao' }[c] || '';
+      var atual = { 'area-logada': 'inicio', avisos: 'avisos', aniversariantes: 'aniversariantes', oracao: 'oracao', 'como-voce-esta': 'cuidado', pix: 'pix', administracao: 'administracao' }[c] || '';
       AL.desenharBarra(no, ler('ieim_admin') === '1', atual);
     },
 

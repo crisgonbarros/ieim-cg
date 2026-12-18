@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avisos | IEIM Campo Grande</title>
+<meta name="description" content="Avisos da IEIM Campo Grande.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#040405">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/area-logada/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="App IEIM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Avisos | IEIM Campo Grande">
+<meta property="og:description" content="Avisos da IEIM Campo Grande.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.irmaosmenonitas.com.br/img/og_ieim.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/area-logada/area-logada.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="tem-barra">
+<script src="/menu.js"></script>
+<nav class="al-tabs" id="barra" aria-label="Menu do aplicativo"></nav>
+<main class="al-fundo">
+<div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
+<div class="al-voltar largo"><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Voltar ao site</a></div>
+
+
+<div class="al-topo largo"><span class="sobre">Comunidade</span><h1>Avisos</h1><p>O que está acontecendo na nossa igreja.</p></div>
+<section class="al-caixa larga al-avisos" id="caixaAvisos">
+<p class="al-vazio" id="semAviso">Carregando avisos...</p>
+<script src="/avisos.js"></script>
+</section>
+</main>
+<footer class="al-rodape">
+<img src="/img/logo_ieim_completo_branco.svg" alt="Igreja Evangélica Irmãos Menonitas" width="150">
+<nav aria-label="Rodapé"><a href="/privacidade/">Privacidade</a><a href="/cookies/">Cookies</a><a href="/termos/">Termos</a></nav>
+<p>Igreja Evangélica Irmãos Menonitas · CNPJ 26.856.633/0001-90<br>Rua Camapuã, 141, Amambaí, Campo Grande/MS · CEP 79008-270</p>
+</footer>
+<script src="/area-logada/area-logada.js"></script>
+<script>
+
+(function () {
+  var caixa = document.getElementById('caixaAvisos'), vazio = document.getElementById('semAviso');
+  function temFaixa() { return !!caixa.querySelector('.faixa-avisos'); }
+  function conferir() { if (temFaixa()) vazio.hidden = true; }
+  new MutationObserver(conferir).observe(caixa, { childList: true });
+  conferir();
+  setTimeout(function () { if (!temFaixa()) vazio.textContent = 'Nenhum aviso no momento.'; }, 2500);
+  AL.exigirSessao().then(function (u) { AL.barra(document.getElementById('barra'), u, 'avisos'); }).catch(function () {});
+})();
+</script>
+</body>
+</html>

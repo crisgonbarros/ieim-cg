@@ -25,18 +25,25 @@
 <link rel="stylesheet" href="/area-logada/area-logada.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
-<body>
-<script src="/avisos.js"></script>
+<body class="tem-barra">
 <script src="/menu.js"></script>
+<nav class="al-tabs" id="barra" aria-label="Menu do aplicativo"></nav>
 <main class="al-fundo">
 <div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
+<div class="al-voltar largo"><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Voltar ao site</a></div>
 
-<div class="al-nav" id="barra"></div>
+
 <div class="al-topo largo"><span class="sobre">Área de membros</span><h1 id="ola">Olá</h1><p id="igr"></p><div class="al-chips" id="chips"></div></div>
-<section class="al-caixa larga">
+<section class="al-coluna">
 <div id="aviso" class="al-aviso" hidden role="alert"></div>
 <div id="faixa" class="al-aviso info" hidden></div>
-<div class="al-cartoes" id="cartoes"></div>
+<div class="al-blocos" id="blocos">
+<a class="al-bloco alerta" id="bAdmin" href="/area-logada/administracao/" hidden><h2>Administração</h2><b id="tAdmin" class="carrega">Carregando...</b><p id="dAdmin"></p><span class="mais">Abrir administração</span></a>
+<a class="al-bloco alerta" id="bOracao" href="/area-logada/oracao/" hidden><h2>Pedidos de oração</h2><b id="tOracao" class="carrega">Carregando...</b><p id="dOracao"></p><span class="mais">Ver pedidos</span></a>
+<a class="al-bloco" id="bAniv" href="/area-logada/aniversariantes/"><h2>Aniversariantes de hoje</h2><ul id="lAniv"><li class="carrega">Carregando...</li></ul><span class="mais">Ver aniversariantes</span></a>
+<a class="al-bloco" href="/area-logada/como-voce-esta/"><h2>Cuidado pastoral</h2><b>Como você está hoje?</b><p>Conte aos pastores como você está se sentindo.</p></a>
+<a class="al-bloco" href="/area-logada/pix/"><h2>Contribua</h2><b>Dízimos e ofertas</b><p>Chave Pix da igreja, com botão para copiar.</p></a>
+</div>
 </section>
 </main>
 <footer class="al-rodape">
@@ -49,6 +56,7 @@
 
 (function () {
   var $ = function (id) { return document.getElementById(id); };
+  function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
   AL.exigirSessao().then(function (u) {
     AL.barra($('barra'), u, 'inicio');
     $('ola').textContent = 'Olá, ' + AL.primeiroNome(u.nome);
@@ -56,13 +64,36 @@
     u.perfis.forEach(function (p) { $('chips').appendChild(AL.el('span', { classe: 'al-chip', texto: AL.rotuloPerfil(p) })); });
     if (u.validacao === 'pendente') { $('faixa').hidden = false; $('faixa').textContent = 'A diretoria ainda vai confirmar o seu cadastro de membro. Enquanto isso, você já pode usar a área normalmente.'; }
     if (u.validacao === 'recusado') { $('faixa').hidden = false; $('faixa').textContent = 'O seu cadastro está como visitante/frequentador. Para ajustar, fale com a diretoria.'; }
-    var c = $('cartoes');
-    c.appendChild(AL.el('a', { classe: 'al-cartao', href: '/area-logada/aniversariantes/' }, [AL.el('b', { texto: 'Aniversariantes' }), AL.el('span', { texto: 'Quem faz aniversário hoje, na semana e no mês.' })]));
-    c.appendChild(AL.el('a', { classe: 'al-cartao', href: '/area-logada/oracao/' }, [AL.el('b', { texto: 'Pedidos de oração' }), AL.el('span', { texto: 'Envie um pedido e os pastores oram por você.' })]));
-    c.appendChild(AL.el('a', { classe: 'al-cartao', href: '/area-logada/como-voce-esta/' }, [AL.el('b', { texto: 'Como você está' }), AL.el('span', { texto: 'Conte aos pastores como você está se sentindo hoje.' })]));
-    c.appendChild(AL.el('a', { classe: 'al-cartao', href: '/area-logada/pix/' }, [AL.el('b', { texto: 'Dízimos e ofertas' }), AL.el('span', { texto: 'Chave Pix da igreja, com botão para copiar.' })]));
-    if (u.admin.aprovar || u.admin.validar) c.appendChild(AL.el('a', { classe: 'al-cartao', href: '/area-logada/administracao/' }, [AL.el('b', { texto: 'Administração' }), AL.el('span', { texto: u.admin.aprovar ? 'Aprovações, validação de membros e usuários.' : 'Validação de membros.' })]));
     AL.parabens(u);
+
+    // blocos que dependem de dados: cada um preenche quando a resposta chega
+    AL.chamar('aniversariantes').then(function (r) {
+      var ul = $('lAniv'); AL.limpar(ul);
+      if (!r.hoje.length) { ul.appendChild(AL.el('li', { texto: 'Ninguém faz aniversário hoje.', classe: 'carrega' })); return; }
+      r.hoje.slice(0, 5).forEach(function (p) { ul.appendChild(AL.el('li', { texto: p.nome })); });
+      if (r.hoje.length > 5) ul.appendChild(AL.el('li', { texto: 'e mais ' + (r.hoje.length - 5), classe: 'carrega' }));
+    }).catch(function () { AL.limpar($('lAniv')); $('lAniv').appendChild(AL.el('li', { texto: 'Não foi possível carregar agora.', classe: 'carrega' })); });
+
+    if (u.admin && (u.admin.aprovar || u.admin.validar)) {
+      $('bAdmin').hidden = false;
+      AL.chamar('pendencias').then(function (r) {
+        var a = (r.aprovacoes || []).length, v = (r.validacoes || []).length, partes = [];
+        if (u.admin.aprovar && a) partes.push(plural(a, 'aprovação', 'aprovações'));
+        if (u.admin.validar && v) partes.push(plural(v, 'membro para validar', 'membros para validar'));
+        $('tAdmin').className = ''; $('tAdmin').textContent = partes.length ? partes.join(' e ') : 'Nada aguardando';
+        $('dAdmin').textContent = partes.length ? 'Aguardando a sua decisão.' : 'Tudo em dia por aqui.';
+        if (!partes.length) $('bAdmin').classList.remove('alerta');
+      }).catch(function () { $('tAdmin').className = ''; $('tAdmin').textContent = 'Abrir a administração'; });
+    }
+    if (u.perfis.some(function (p) { return p.perfil === 'pastor(a)'; })) {
+      $('bOracao').hidden = false;
+      AL.chamar('oracoesRecebidas').then(function (r) {
+        var n = r.pedidos.length;
+        $('tOracao').className = ''; $('tOracao').textContent = n ? plural(n, 'pedido novo', 'pedidos novos') : 'Nenhum pedido novo';
+        $('dOracao').textContent = n ? 'Esperando a sua oração.' : 'Todos os pedidos já foram orados.';
+        if (!n) $('bOracao').classList.remove('alerta');
+      }).catch(function () { $('tOracao').className = ''; $('tOracao').textContent = 'Abrir os pedidos'; });
+    }
   }).catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
 })();
 </script>
