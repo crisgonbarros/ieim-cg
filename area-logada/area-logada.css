@@ -269,3 +269,19 @@ a.al-bloco:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.45)}
 .bb-trilha a:hover{text-decoration:underline}
 .bb-sep{color:var(--cinza)}
 .bb-trilha.base{justify-content:center;margin:26px 0 0}
+
+/* busca da Bíblia */
+.bb-busca{margin:0 0 18px}
+.bb-busca input{width:100%;font:inherit;font-size:16px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:13px 20px;-webkit-appearance:none;appearance:none}
+.bb-busca input::placeholder{color:rgba(255,255,255,.5)}
+.bb-busca input:focus{outline:none;border-color:#fff;background:rgba(255,255,255,.13)}
+.bb-busca input::-webkit-search-cancel-button{-webkit-appearance:none}
+.bb-sug{margin-top:8px;border:1px solid rgba(255,255,255,.22);border-radius:18px;background:rgba(10,10,18,.55);overflow:hidden}
+.bb-sug-item{display:block;padding:13px 20px;color:#fff;text-decoration:none;font-weight:600;border-top:1px solid rgba(255,255,255,.1)}
+.bb-sug-item:first-child{border-top:0}
+.bb-sug-item:hover,.bb-sug-item:focus-visible{background:rgba(255,255,255,.14);outline:none}
+.bb-sug-item small{color:var(--cinza);font-weight:500}
+.bb-sug-vazio{margin:0;padding:14px 20px;color:var(--cinza)}
+.bb-vs{border-radius:4px;transition:background 1.4s}
+.bb-vs.bb-dest{background:rgba(245,183,0,.3);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.bb-nota{margin:0 0 14px!important;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.1);font-size:15px;color:var(--cinza)}
