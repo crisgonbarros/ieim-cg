@@ -51,10 +51,8 @@
 <label class="al-tipo"><input type="radio" name="tipo" value="membro"><b>Membro</b><small>Acesso na hora. A diretoria confirma o seu cadastro depois.</small></label>
 <label class="al-tipo"><input type="radio" name="tipo" value="visitante"><b>Visitante ou frequentador</b><small>Acesso na hora.</small></label>
 <label class="al-tipo"><input type="radio" name="tipo" value="lider"><b>Líder de ministério</b><small>Precisa da aprovação do administrador.</small></label>
-<label class="al-tipo"><input type="radio" name="tipo" value="diretoria"><b>Membro da diretoria</b><small>Precisa da aprovação do administrador.</small></label>
 </div></div>
 <div id="blocoLider" class="al-campo" hidden><span class="al-rotulo">Ministério(s) que você lidera</span><div class="al-checks" id="mins"></div></div>
-<div id="blocoCargo" class="al-campo" hidden><label for="cargo">Cargo na diretoria</label><select id="cargo"><option value="">Escolha</option><option>Presidente</option><option>Vice-presidente</option><option>1º Tesoureiro(a)</option><option>2º Tesoureiro(a)</option><option>Secretário(a)</option></select></div>
 
 <div class="al-campo"><label for="nome">Nome completo</label><input id="nome" type="text" autocomplete="name" maxlength="120" required></div>
 <div class="al-linha2">
@@ -141,7 +139,7 @@
   }
   function tipo() { var r = document.querySelector('input[name=tipo]:checked'); return r ? r.value : ''; }
   document.querySelectorAll('input[name=tipo]').forEach(function (r) {
-    r.addEventListener('change', function () { $('blocoLider').hidden = tipo() !== 'lider'; $('blocoCargo').hidden = tipo() !== 'diretoria'; });
+    r.addEventListener('change', function () { $('blocoLider').hidden = tipo() !== 'lider'; });
   });
   AL.mascaraFone($('tel')); AL.verSenha($('s1'), $('ver'));
   $('nasc').max = new Date().toISOString().slice(0, 10); $('conv').max = $('nasc').max; $('bat').max = $('nasc').max;
@@ -152,7 +150,6 @@
     if (!pre && !tipo()) return falha('Escolha como você quer se cadastrar.');
     var mins = Array.prototype.map.call(document.querySelectorAll('#mins input:checked'), function (i) { return i.value; });
     if (tipo() === 'lider' && !mins.length) return falha('Marque pelo menos um ministério que você lidera.');
-    if (tipo() === 'diretoria' && !$('cargo').value) return falha('Escolha o seu cargo na diretoria.', $('cargo'));
     if ($('nome').value.trim().split(/\s+/).length < 2) return falha('Informe o nome completo.', $('nome'));
     if ($('tel').value.replace(/\D/g, '').length < 10) return falha('Confira o telefone, com DDD.', $('tel'));
     if (!$('nasc').value) return falha('Informe a data de nascimento.', $('nasc'));
@@ -164,7 +161,7 @@
     var b = $('b3'); AL.ocupado(b, true, 'Enviando...');
     AL.chamar('cadastrar', {
       ticket: ticket, senha: $('s1').value, token: '',
-      dados: { tipo: tipo(), cargo: $('cargo').value, ministerios: mins, nome: $('nome').value, telefone: $('tel').value, endereco: $('end').value,
+      dados: { tipo: tipo(), ministerios: mins, nome: $('nome').value, telefone: $('tel').value, endereco: $('end').value,
         estado_civil: $('civil').value, igreja: $('igreja').value, data_nascimento: $('nasc').value, data_conversao: $('conv').value, data_batismo: $('bat').value, consentimento: true }
     }).then(function (r) { AL.guardarToken(r.token); location.replace(AL.destino(r.usuario)); })
       .catch(function (e) { AL.ocupado(b, false); if (e.erro === 'ticket') { passo(1); } AL.mostrar(aviso, 'erro', e.mensagem); });
