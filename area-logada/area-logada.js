@@ -23,7 +23,7 @@
     MESES: MESES,
     token: function () { return ler('ieim_token'); },
     guardarToken: function (t) { guardar('ieim_token', t); },
-    limparSessao: function () { guardar('ieim_token', null); },
+    limparSessao: function () { guardar('ieim_token', null); guardar('ieim_admin', null); },
 
     /* Chama o Apps Script. Devolve a resposta ou lança { erro, mensagem }. */
     chamar: function (acao, dados) {
@@ -100,7 +100,7 @@
     },
 
     /* Barra de navegação interna. atual: 'inicio' | 'aniversariantes' | 'oracao' | 'cuidado' | 'pix' | 'administracao' */
-    barra: function (no, u, atual) {
+    desenharBarra: function (no, admin, atual) {
       AL.limpar(no);
       var link = function (id, href, txt) {
         var a = AL.el('a', { href: href, texto: txt });
@@ -112,8 +112,25 @@
       link('oracao', '/area-logada/oracao/', 'Oração');
       link('cuidado', '/area-logada/como-voce-esta/', 'Como você está');
       link('pix', '/area-logada/pix/', 'Contribuir');
-      if (u.admin && (u.admin.aprovar || u.admin.validar)) link('administracao', '/area-logada/administracao/', 'Administração');
+      if (admin) link('administracao', '/area-logada/administracao/', 'Administração');
       no.appendChild(AL.el('button', { type: 'button', classe: 'sai', texto: 'Sair', onclick: AL.sair }));
+      no.dataset.admin = admin ? '1' : '0';
+    },
+
+    /* Resposta do servidor: só redesenha se o item Administração mudou em relação ao que já está na tela. */
+    barra: function (no, u, atual) {
+      var admin = !!(u.admin && (u.admin.aprovar || u.admin.validar));
+      guardar('ieim_admin', admin ? '1' : null);
+      if (no.dataset.admin !== (admin ? '1' : '0') || !no.firstChild) AL.desenharBarra(no, admin, atual);
+    },
+
+    /* Barra na hora, sem esperar o servidor. O atalho de Administração vem da última visita; o servidor continua conferindo cada ação. */
+    barraRapida: function () {
+      var no = document.getElementById('barra');
+      if (!no || !AL.token()) return;
+      var c = location.pathname.replace(/\/+$/, '').split('/').pop();
+      var atual = { 'area-logada': 'inicio', aniversariantes: 'aniversariantes', oracao: 'oracao', 'como-voce-esta': 'cuidado', pix: 'pix', administracao: 'administracao' }[c] || '';
+      AL.desenharBarra(no, ler('ieim_admin') === '1', atual);
     },
 
     rotuloPerfil: function (p) {
@@ -148,4 +165,5 @@
   };
 
   window.AL = AL;
+  AL.barraRapida();
 })();
