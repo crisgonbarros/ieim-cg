@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Administração | IEIM Campo Grande</title>
+<meta name="description" content="Administração da área de membros da IEIM Campo Grande.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#040405">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta property="og:title" content="Administração | IEIM Campo Grande">
+<meta property="og:description" content="Administração da área de membros da IEIM Campo Grande.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.irmaosmenonitas.com.br/img/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/area-logada/area-logada.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<script src="/avisos.js"></script>
+<script src="/menu.js"></script>
+<main class="al-fundo">
+<div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
+
+<div class="al-nav" id="barra"></div>
+<div class="al-topo largo"><span class="sobre">Administração</span><h1>Administração</h1><p>Aprovações, validação de membros e usuários.</p></div>
+<section class="al-caixa larga">
+<div id="aviso" class="al-aviso" hidden role="alert"></div>
+<div class="al-abas" role="tablist" id="abas"></div>
+<div id="busca" class="al-campo" hidden><label for="q">Buscar por nome ou e-mail</label><input id="q" type="search"></div>
+<ul class="al-lista" id="lista"></ul>
+</section>
+</main>
+<footer class="al-rodape">
+<img src="/img/logo_ieim_completo_branco.svg" alt="Igreja Evangélica Irmãos Menonitas" width="150">
+<nav aria-label="Rodapé"><a href="/privacidade/">Privacidade</a><a href="/cookies/">Cookies</a><a href="/termos/">Termos</a></nav>
+<p>Igreja Evangélica Irmãos Menonitas · CNPJ 26.856.633/0001-90<br>Rua Camapuã, 141, Amambaí, Campo Grande/MS · CEP 79008-270</p>
+</footer>
+<script src="/area-logada/area-logada.js"></script>
+<script>
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var eu = null, abaAtual = '', pend = { aprovacoes: [], validacoes: [] }, todos = [];
+  var rotuloTipo = { membro: 'Membro', visitante: 'Visitante', lider: 'Líder de ministério', diretoria: 'Diretoria', 'pastor(a)': 'Pastor(a)' };
+
+  function meta(f) {
+    var partes = [rotuloTipo[f.tipo] || f.tipo];
+    if (f.cargo) partes.push(f.cargo);
+    if (f.igreja) partes.push('Igreja ' + f.igreja);
+    var linhas = [AL.el('p', { classe: 'meta', texto: partes.join(' · ') }), AL.el('p', { classe: 'meta', texto: f.email + (f.telefone ? ' · ' + f.telefone : '') })];
+    if (f.ministerios && f.ministerios.length) linhas.push(AL.el('p', { classe: 'meta', texto: 'Ministérios: ' + f.ministerios.join(', ') }));
+    return linhas;
+  }
+
+  /* Botão que abre uma confirmação ao lado, sem janela do navegador. */
+  function acao(cartao, botoes, rotulo, classe, pergunta, executar, opcoes) {
+    var b = AL.el('button', { type: 'button', classe: 'al-botao pequeno ' + classe, texto: rotulo });
+    b.addEventListener('click', function () {
+      var antiga = cartao.querySelector('.confirma'); if (antiga) antiga.remove();
+      var escolha = null, caixa = AL.el('div', { classe: 'confirma' }), erro = AL.el('p', { classe: 'meta', style: 'color:#c0261d', texto: '' });
+      caixa.appendChild(AL.el('p', { texto: pergunta }));
+      if (opcoes) {
+        opcoes.forEach(function (o, i) {
+          var r = AL.el('input', { type: 'radio', name: 'op', value: o.v }); if (i === 0) { r.checked = true; escolha = o.v; }
+          r.addEventListener('change', function () { escolha = o.v; });
+          caixa.appendChild(AL.el('label', { style: 'display:block;margin:4px 0' }, [r, ' ' + o.t]));
+        });
+      }
+      var ok = AL.el('button', { type: 'button', classe: 'al-botao pequeno ' + classe, texto: 'Confirmar' });
+      var nao = AL.el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: 'Cancelar', onclick: function () { caixa.remove(); } });
+      ok.addEventListener('click', function () {
+        AL.ocupado(ok, true, 'Aguarde...');
+        executar(escolha).then(carregar).catch(function (e) { AL.ocupado(ok, false); erro.textContent = e.mensagem; });
+      });
+      caixa.appendChild(AL.el('div', { classe: 'botoes' }, [ok, nao])); caixa.appendChild(erro);
+      cartao.appendChild(caixa);
+    });
+    botoes.appendChild(b);
+  }
+
+  function cartao(f, tipoLista) {
+    var li = AL.el('li', { classe: 'al-item' }), botoes = AL.el('div', { classe: 'botoes' });
+    li.appendChild(AL.el('h3', { texto: f.nome }));
+    meta(f).forEach(function (m) { li.appendChild(m); });
+    var id = f.id;
+    if (tipoLista === 'aprovacoes') {
+      acao(li, botoes, 'Aprovar', 'verde', 'Aprovar ' + f.nome + ' como ' + (rotuloTipo[f.tipo] || f.tipo).toLowerCase() + '? A pessoa recebe um e-mail.', function () { return AL.chamar('aprovar', { id: id }); });
+      acao(li, botoes, 'Não aprovar', 'perigo', 'Não aprovar o pedido. Como a pessoa deve ficar?', function (v) { return AL.chamar('recusar', { id: id, novoTipo: v }); },
+        [{ v: 'membro', t: 'Membro (a diretoria valida depois)' }, { v: 'visitante', t: 'Visitante ou frequentador' }]);
+    } else if (tipoLista === 'validacoes') {
+      acao(li, botoes, 'Validar membro', 'verde', 'Confirmar ' + f.nome + ' como membro?', function () { return AL.chamar('validar', { id: id }); });
+      acao(li, botoes, 'Não validar', 'perigo', 'Não validar. ' + f.nome + ' passa a constar como visitante/frequentador.', function () { return AL.chamar('naovalidar', { id: id }); });
+    } else {
+      var st = f.status === 'aprovado' ? ['ok', 'Ativo'] : f.status === 'pendente' ? ['pend', 'Pendente'] : ['bloq', 'Bloqueado'];
+      li.insertBefore(AL.el('span', { classe: 'al-tag ' + st[0], texto: st[1] }), li.firstChild.nextSibling);
+      if (f.id === eu.id) { /* o próprio administrador não se bloqueia */ }
+      else if (f.status === 'aprovado') acao(li, botoes, 'Bloquear acesso', 'perigo', 'Bloquear ' + f.nome + '? A pessoa perde o acesso agora e é avisada por e-mail.', function () { return AL.chamar('bloquear', { id: id }); });
+      else if (f.status === 'bloqueado') acao(li, botoes, 'Liberar acesso', 'verde', 'Liberar o acesso de ' + f.nome + '?', function () { return AL.chamar('desbloquear', { id: id }); });
+    }
+    if (botoes.childNodes.length) li.appendChild(botoes);
+    return li;
+  }
+
+  function desenhar() {
+    var ul = $('lista'); AL.limpar(ul); $('busca').hidden = abaAtual !== 'usuarios';
+    var l = abaAtual === 'usuarios' ? todos.filter(function (f) { var q = $('q').value.trim().toLowerCase(); return !q || (f.nome + ' ' + f.email).toLowerCase().indexOf(q) !== -1; }) : pend[abaAtual];
+    if (!l.length) { ul.appendChild(AL.el('li', { classe: 'al-vazio', texto: abaAtual === 'aprovacoes' ? 'Nenhum pedido aguardando aprovação.' : abaAtual === 'validacoes' ? 'Nenhum membro aguardando validação.' : 'Nenhum usuário encontrado.' })); return; }
+    l.forEach(function (f) { ul.appendChild(cartao(f, abaAtual)); });
+  }
+
+  function abas() {
+    var no = $('abas'); AL.limpar(no);
+    var def = [];
+    if (eu.admin.aprovar) def.push(['aprovacoes', 'Aprovações', pend.aprovacoes.length]);
+    if (eu.admin.validar) def.push(['validacoes', 'Validar membros', pend.validacoes.length]);
+    if (eu.admin.usuarios) def.push(['usuarios', 'Usuários', 0]);
+    if (!abaAtual || !def.some(function (d) { return d[0] === abaAtual; })) abaAtual = def[0][0];
+    def.forEach(function (d) {
+      var b = AL.el('button', { type: 'button', role: 'tab', 'aria-selected': d[0] === abaAtual ? 'true' : 'false' }, [d[1], d[2] ? AL.el('span', { classe: 'num', texto: String(d[2]) }) : null]);
+      b.addEventListener('click', function () { abaAtual = d[0]; abas(); desenhar(); });
+      no.appendChild(b);
+    });
+  }
+
+  function carregar() {
+    AL.esconder($('aviso'));
+    var p = [AL.chamar('pendencias')];
+    if (eu.admin.usuarios) p.push(AL.chamar('usuarios'));
+    return Promise.all(p).then(function (r) { pend = r[0]; todos = r[1] ? r[1].usuarios : []; abas(); desenhar(); })
+      .catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
+  }
+
+  $('q').addEventListener('input', desenhar);
+  AL.exigirSessao().then(function (u) {
+    if (!u.admin.aprovar && !u.admin.validar) { location.replace('/area-logada/'); return; }
+    eu = u; AL.barra($('barra'), u, 'administracao'); return carregar();
+  }).catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
+})();
+</script>
+</body>
+</html>

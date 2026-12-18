@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar | IEIM Campo Grande</title>
+<meta name="description" content="Entre na área de membros da IEIM Campo Grande.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#040405">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta property="og:title" content="Entrar | IEIM Campo Grande">
+<meta property="og:description" content="Entre na área de membros da IEIM Campo Grande.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.irmaosmenonitas.com.br/img/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/area-logada/area-logada.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<script src="/avisos.js"></script>
+<script src="/menu.js"></script>
+<main class="al-fundo">
+<div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
+
+<div class="al-topo"><span class="sobre">Área de membros</span><h1>Entrar</h1><p>Use o e-mail e a senha do seu cadastro.</p></div>
+<section class="al-caixa">
+<div id="aviso" class="al-aviso" hidden role="alert"></div>
+<form id="f" novalidate>
+<div class="al-campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" inputmode="email" required></div>
+<div class="al-campo"><label for="senha">Senha</label><div class="al-senha"><input id="senha" type="password" autocomplete="current-password" required><button type="button" id="ver" aria-pressed="false">Mostrar</button></div></div>
+<button class="al-botao cheio" id="enviar" type="submit">Entrar</button>
+</form>
+<div class="al-acoes"><a class="al-link" href="/area-logada/esqueci-senha/">Esqueci a senha</a><a class="al-link" href="/area-logada/cadastro/">Criar cadastro</a></div>
+</section>
+</main>
+<footer class="al-rodape">
+<img src="/img/logo_ieim_completo_branco.svg" alt="Igreja Evangélica Irmãos Menonitas" width="150">
+<nav aria-label="Rodapé"><a href="/privacidade/">Privacidade</a><a href="/cookies/">Cookies</a><a href="/termos/">Termos</a></nav>
+<p>Igreja Evangélica Irmãos Menonitas · CNPJ 26.856.633/0001-90<br>Rua Camapuã, 141, Amambaí, Campo Grande/MS · CEP 79008-270</p>
+</footer>
+<script src="/area-logada/area-logada.js"></script>
+<script>
+
+(function () {
+  var aviso = document.getElementById('aviso'), email = document.getElementById('email'), senha = document.getElementById('senha'), btn = document.getElementById('enviar');
+  AL.verSenha(senha, document.getElementById('ver'));
+  if (AL.token()) { AL.chamar('eu').then(function (r) { location.replace(AL.destino(r.usuario)); }).catch(function () { AL.limparSessao(); }); }
+  document.getElementById('f').addEventListener('submit', function (ev) {
+    ev.preventDefault(); AL.esconder(aviso);
+    if (!email.value.trim() || !senha.value) { AL.mostrar(aviso, 'erro', 'Informe o e-mail e a senha.'); return; }
+    AL.ocupado(btn, true, 'Entrando...');
+    AL.chamar('entrar', { email: email.value.trim(), senha: senha.value, token: '' }).then(function (r) {
+      AL.guardarToken(r.token); location.replace(AL.destino(r.usuario));
+    }).catch(function (e) { AL.mostrar(aviso, 'erro', e.mensagem); AL.ocupado(btn, false); senha.value = ''; senha.focus(); });
+  });
+})();
+</script>
+</body>
+</html>

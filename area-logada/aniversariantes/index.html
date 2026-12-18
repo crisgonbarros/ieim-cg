@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aniversariantes | IEIM Campo Grande</title>
+<meta name="description" content="Aniversariantes da IEIM Campo Grande.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#040405">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta property="og:title" content="Aniversariantes | IEIM Campo Grande">
+<meta property="og:description" content="Aniversariantes da IEIM Campo Grande.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.irmaosmenonitas.com.br/img/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/area-logada/area-logada.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<script src="/avisos.js"></script>
+<script src="/menu.js"></script>
+<main class="al-fundo">
+<div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
+
+<div class="al-nav" id="barra"></div>
+<div class="al-topo largo"><span class="sobre">Comunidade</span><h1>Aniversariantes</h1><p>Quem faz aniversário na nossa igreja.</p></div>
+<section class="al-caixa larga">
+<div id="aviso" class="al-aviso" hidden role="alert"></div>
+<div class="al-abas" role="tablist" id="abas">
+<button type="button" role="tab" aria-selected="true" data-k="hoje">Hoje</button>
+<button type="button" role="tab" aria-selected="false" data-k="semana">Esta semana</button>
+<button type="button" role="tab" aria-selected="false" data-k="mes">Este mês</button>
+</div>
+<ul class="al-lista" id="lista"></ul>
+</section>
+</main>
+<footer class="al-rodape">
+<img src="/img/logo_ieim_completo_branco.svg" alt="Igreja Evangélica Irmãos Menonitas" width="150">
+<nav aria-label="Rodapé"><a href="/privacidade/">Privacidade</a><a href="/cookies/">Cookies</a><a href="/termos/">Termos</a></nav>
+<p>Igreja Evangélica Irmãos Menonitas · CNPJ 26.856.633/0001-90<br>Rua Camapuã, 141, Amambaí, Campo Grande/MS · CEP 79008-270</p>
+</footer>
+<script src="/area-logada/area-logada.js"></script>
+<script>
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var dados = null, aba = 'hoje';
+  var vazio = { hoje: 'Ninguém faz aniversário hoje.', semana: 'Ninguém faz aniversário nesta semana.', mes: 'Ninguém faz aniversário neste mês.' };
+  function desenhar() {
+    var ul = $('lista'); AL.limpar(ul);
+    var l = dados[aba];
+    if (!l.length) { ul.appendChild(AL.el('li', { classe: 'al-vazio', texto: vazio[aba] })); return; }
+    l.forEach(function (p) {
+      ul.appendChild(AL.el('li', { classe: 'al-item al-aniv' }, [AL.el('b', { texto: p.nome }), AL.el('span', { classe: 'dia', texto: AL.dataCurta(p.dia, p.mes) })]));
+    });
+  }
+  $('abas').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b || !dados) return;
+    aba = b.dataset.k;
+    Array.prototype.forEach.call($('abas').children, function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+    desenhar();
+  });
+  AL.exigirSessao().then(function (u) {
+    AL.barra($('barra'), u, 'aniversariantes');
+    return AL.chamar('aniversariantes');
+  }).then(function (r) { dados = r; desenhar(); }).catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
+})();
+</script>
+</body>
+</html>

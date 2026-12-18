@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Criar cadastro | IEIM Campo Grande</title>
+<meta name="description" content="Crie o seu cadastro na área de membros da IEIM Campo Grande.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#040405">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta property="og:title" content="Criar cadastro | IEIM Campo Grande">
+<meta property="og:description" content="Crie o seu cadastro na área de membros da IEIM Campo Grande.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.irmaosmenonitas.com.br/img/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/area-logada/area-logada.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<script src="/avisos.js"></script>
+<script src="/menu.js"></script>
+<main class="al-fundo">
+<div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
+
+<div class="al-topo"><span class="sobre">Área de membros</span><h1>Criar cadastro</h1><p id="sub">Primeiro, confirme o seu e-mail.</p></div>
+<section class="al-caixa" id="caixa">
+<div class="al-passos" aria-hidden="true"><span class="on"></span><span id="p2"></span><span id="p3"></span></div>
+<div id="aviso" class="al-aviso" hidden role="alert"></div>
+
+<form id="f1" novalidate>
+<div class="al-campo"><label for="email">Seu e-mail</label><input id="email" type="email" autocomplete="email" inputmode="email" required><span class="dica">Vamos enviar um código de 6 números para confirmar.</span></div>
+<button class="al-botao cheio" id="b1" type="submit">Enviar código</button>
+<div class="al-acoes"><span>Já tem cadastro?</span><a class="al-link" href="/area-logada/entrar/">Entrar</a></div>
+</form>
+
+<form id="f2" novalidate hidden>
+<p id="msgcod" style="margin-top:0"></p>
+<div class="al-campo al-codigo"><label for="cod">Código recebido</label><input id="cod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></div>
+<button class="al-botao cheio" id="b2" type="submit">Confirmar código</button>
+<div class="al-acoes"><button class="al-link" id="reenv" type="button">Enviar outro código</button><button class="al-link" id="troca" type="button">Trocar e-mail</button></div>
+</form>
+
+<form id="f3" novalidate hidden>
+<div id="boasvindas" class="al-aviso info" hidden></div>
+<div id="blocoTipo" class="al-campo"><span class="al-rotulo">Como você quer se cadastrar?</span>
+<div class="al-tipos" role="radiogroup" aria-label="Tipo de cadastro">
+<label class="al-tipo"><input type="radio" name="tipo" value="membro"><b>Membro</b><small>Acesso na hora. A diretoria confirma o seu cadastro depois.</small></label>
+<label class="al-tipo"><input type="radio" name="tipo" value="visitante"><b>Visitante ou frequentador</b><small>Acesso na hora.</small></label>
+<label class="al-tipo"><input type="radio" name="tipo" value="lider"><b>Líder de ministério</b><small>Precisa da aprovação do administrador.</small></label>
+<label class="al-tipo"><input type="radio" name="tipo" value="diretoria"><b>Membro da diretoria</b><small>Precisa da aprovação do administrador.</small></label>
+</div></div>
+<div id="blocoLider" class="al-campo" hidden><span class="al-rotulo">Ministério(s) que você lidera</span><div class="al-checks" id="mins"></div></div>
+<div id="blocoCargo" class="al-campo" hidden><label for="cargo">Cargo na diretoria</label><select id="cargo"><option value="">Escolha</option><option>Presidente</option><option>Vice-presidente</option><option>1º Tesoureiro(a)</option><option>2º Tesoureiro(a)</option><option>Secretário(a)</option></select></div>
+
+<div class="al-campo"><label for="nome">Nome completo</label><input id="nome" type="text" autocomplete="name" maxlength="120" required></div>
+<div class="al-linha2">
+<div class="al-campo"><label for="tel">Telefone (WhatsApp)</label><input id="tel" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="(67) 99999-9999" required></div>
+<div class="al-campo"><label for="nasc">Data de nascimento</label><input id="nasc" type="date" autocomplete="bday" required></div>
+</div>
+<div class="al-campo"><label for="end">Endereço</label><input id="end" type="text" autocomplete="street-address" maxlength="200" placeholder="Rua, número, bairro" required></div>
+<div class="al-linha2">
+<div class="al-campo"><label for="civil">Estado civil</label><select id="civil"><option value="">Escolha</option><option>Solteiro(a)</option><option>Casado(a)</option><option>União estável</option><option>Divorciado(a)</option><option>Viúvo(a)</option></select></div>
+<div class="al-campo"><label for="igreja">Igreja que frequenta</label><select id="igreja"><option value="">Escolha</option><option>Centro</option><option>São Conrado</option><option>Los Angeles</option></select></div>
+</div>
+<div class="al-linha2">
+<div class="al-campo"><label for="conv">Data de conversão <span class="opc">(opcional)</span></label><input id="conv" type="date"></div>
+<div class="al-campo"><label for="bat">Data de batismo <span class="opc">(opcional)</span></label><input id="bat" type="date"></div>
+</div>
+<div class="al-campo"><label for="s1">Crie uma senha</label><div class="al-senha"><input id="s1" type="password" autocomplete="new-password" minlength="8" maxlength="72" required><button type="button" id="ver" aria-pressed="false">Mostrar</button></div><span class="dica">De 8 a 72 caracteres, com letras e números.</span></div>
+<div class="al-campo"><label for="s2">Repita a senha</label><input id="s2" type="password" autocomplete="new-password" required></div>
+<label class="al-consent"><input id="lgpd" type="checkbox"><span>Li e aceito que a igreja guarde e use os meus dados para a vida da comunidade, conforme a <a href="/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+<button class="al-botao cheio" id="b3" type="submit">Concluir cadastro</button>
+</form>
+</section>
+</main>
+<footer class="al-rodape">
+<img src="/img/logo_ieim_completo_branco.svg" alt="Igreja Evangélica Irmãos Menonitas" width="150">
+<nav aria-label="Rodapé"><a href="/privacidade/">Privacidade</a><a href="/cookies/">Cookies</a><a href="/termos/">Termos</a></nav>
+<p>Igreja Evangélica Irmãos Menonitas · CNPJ 26.856.633/0001-90<br>Rua Camapuã, 141, Amambaí, Campo Grande/MS · CEP 79008-270</p>
+</footer>
+<script src="/area-logada/area-logada.js"></script>
+<script>
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var aviso = $('aviso'), email = '', ticket = '', pre = null, ate = 0;
+  function passo(n) {
+    ['f1', 'f2', 'f3'].forEach(function (id, i) { $(id).hidden = (i + 1 !== n); });
+    $('p2').className = n >= 2 ? 'on' : ''; $('p3').className = n >= 3 ? 'on' : '';
+    $('sub').textContent = n === 1 ? 'Primeiro, confirme o seu e-mail.' : n === 2 ? 'Digite o código que enviamos.' : 'Agora complete os seus dados.';
+    AL.esconder(aviso);
+  }
+  function cronometro() {
+    var b = $('reenv');
+    (function t() { var s = Math.ceil((ate - Date.now()) / 1000); if (s > 0) { b.disabled = true; b.textContent = 'Enviar outro código (' + s + 's)'; setTimeout(t, 1000); } else { b.disabled = false; b.textContent = 'Enviar outro código'; } })();
+  }
+  function enviarCodigo(btn, aoFim) {
+    AL.ocupado(btn, true, 'Enviando...');
+    AL.chamar('codigo', { email: email, finalidade: 'cadastro', token: '' }).then(function () {
+      AL.ocupado(btn, false); ate = Date.now() + 60000; cronometro(); aoFim();
+    }).catch(function (e) { AL.ocupado(btn, false); AL.mostrar(aviso, 'erro', e.mensagem); });
+  }
+  $('f1').addEventListener('submit', function (ev) {
+    ev.preventDefault(); email = $('email').value.trim().toLowerCase();
+    if (!email) { AL.mostrar(aviso, 'erro', 'Informe o seu e-mail.'); return; }
+    enviarCodigo($('b1'), function () { $('msgcod').textContent = 'Enviamos um código de 6 números para ' + email + '. Ele vale por 10 minutos.'; passo(2); $('cod').focus(); });
+  });
+  $('reenv').addEventListener('click', function () { enviarCodigo($('reenv'), function () { AL.mostrar(aviso, 'ok', 'Enviamos um novo código.'); }); });
+  $('troca').addEventListener('click', function () { passo(1); $('email').focus(); });
+  $('f2').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var b = $('b2'); AL.ocupado(b, true, 'Conferindo...');
+    AL.chamar('verificar', { email: email, codigo: $('cod').value, finalidade: 'cadastro', token: '' }).then(function (r) {
+      AL.ocupado(b, false);
+      if (r.jaCadastrado) { AL.mostrar(aviso, 'info', 'Este e-mail já tem cadastro. Use "Entrar" ou, se esqueceu a senha, "Esqueci a senha".'); return; }
+      ticket = r.ticket; pre = r.pre; montarForm(); passo(3);
+    }).catch(function (e) { AL.ocupado(b, false); AL.mostrar(aviso, 'erro', e.mensagem); });
+  });
+
+  function montarForm() {
+    if (pre) {
+      $('blocoTipo').hidden = true; $('nome').value = pre.nome || '';
+      var b = $('boasvindas'); b.hidden = false;
+      b.textContent = 'Olá, ' + AL.primeiroNome(pre.nome) + '. O seu acesso já está reservado como ' + pre.perfis.map(AL.rotuloPerfil).join(' e ') + '. Complete os dados e crie a senha.';
+    } else { carregarMinisterios(); }
+  }
+  function carregarMinisterios() {
+    var no = $('mins'); if (no.childNodes.length) return;
+    AL.chamar('ministerios', { token: '' }).then(function (r) {
+      var grupo = null;
+      r.ministerios.forEach(function (m) {
+        if (m.grupo !== grupo) { grupo = m.grupo; no.appendChild(AL.el('h4', { texto: grupo })); }
+        var cx = AL.el('input', { type: 'checkbox', value: m.id });
+        no.appendChild(AL.el('label', {}, [cx, m.nome]));
+      });
+    }).catch(function () { no.appendChild(AL.el('p', { classe: 'al-vazio', texto: 'Não foi possível carregar os ministérios. Recarregue a página.' })); });
+  }
+  function tipo() { var r = document.querySelector('input[name=tipo]:checked'); return r ? r.value : ''; }
+  document.querySelectorAll('input[name=tipo]').forEach(function (r) {
+    r.addEventListener('change', function () { $('blocoLider').hidden = tipo() !== 'lider'; $('blocoCargo').hidden = tipo() !== 'diretoria'; });
+  });
+  AL.mascaraFone($('tel')); AL.verSenha($('s1'), $('ver'));
+  $('nasc').max = new Date().toISOString().slice(0, 10); $('conv').max = $('nasc').max; $('bat').max = $('nasc').max;
+
+  $('f3').addEventListener('submit', function (ev) {
+    ev.preventDefault(); AL.esconder(aviso);
+    var falha = function (m, campo) { AL.mostrar(aviso, 'erro', m); if (campo) campo.focus(); aviso.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    if (!pre && !tipo()) return falha('Escolha como você quer se cadastrar.');
+    var mins = Array.prototype.map.call(document.querySelectorAll('#mins input:checked'), function (i) { return i.value; });
+    if (tipo() === 'lider' && !mins.length) return falha('Marque pelo menos um ministério que você lidera.');
+    if (tipo() === 'diretoria' && !$('cargo').value) return falha('Escolha o seu cargo na diretoria.', $('cargo'));
+    if ($('nome').value.trim().split(/\s+/).length < 2) return falha('Informe o nome completo.', $('nome'));
+    if ($('tel').value.replace(/\D/g, '').length < 10) return falha('Confira o telefone, com DDD.', $('tel'));
+    if (!$('nasc').value) return falha('Informe a data de nascimento.', $('nasc'));
+    if ($('end').value.trim().length < 8) return falha('Informe o endereço completo.', $('end'));
+    if (!$('civil').value) return falha('Escolha o estado civil.', $('civil'));
+    if (!$('igreja').value) return falha('Escolha a igreja que você frequenta.', $('igreja'));
+    if ($('s1').value !== $('s2').value) return falha('As duas senhas não são iguais.', $('s2'));
+    if (!$('lgpd').checked) return falha('Para continuar, aceite o uso dos seus dados.', $('lgpd'));
+    var b = $('b3'); AL.ocupado(b, true, 'Enviando...');
+    AL.chamar('cadastrar', {
+      ticket: ticket, senha: $('s1').value, token: '',
+      dados: { tipo: tipo(), cargo: $('cargo').value, ministerios: mins, nome: $('nome').value, telefone: $('tel').value, endereco: $('end').value,
+        estado_civil: $('civil').value, igreja: $('igreja').value, data_nascimento: $('nasc').value, data_conversao: $('conv').value, data_batismo: $('bat').value, consentimento: true }
+    }).then(function (r) { AL.guardarToken(r.token); location.replace(AL.destino(r.usuario)); })
+      .catch(function (e) { AL.ocupado(b, false); if (e.erro === 'ticket') { passo(1); } AL.mostrar(aviso, 'erro', e.mensagem); });
+  });
+})();
+</script>
+</body>
+</html>

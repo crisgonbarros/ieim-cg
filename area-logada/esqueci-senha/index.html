@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Esqueci a senha | IEIM Campo Grande</title>
+<meta name="description" content="Crie uma nova senha para a sua conta na área de membros da IEIM.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#040405">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta property="og:title" content="Esqueci a senha | IEIM Campo Grande">
+<meta property="og:description" content="Crie uma nova senha para a sua conta na área de membros da IEIM.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.irmaosmenonitas.com.br/img/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/area-logada/area-logada.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<script src="/avisos.js"></script>
+<script src="/menu.js"></script>
+<main class="al-fundo">
+<div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
+
+<div class="al-topo"><span class="sobre">Área de membros</span><h1>Esqueci a senha</h1><p id="sub">Informe o e-mail do seu cadastro.</p></div>
+<section class="al-caixa">
+<div id="aviso" class="al-aviso" hidden role="alert"></div>
+<form id="f1" novalidate>
+<div class="al-campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" inputmode="email" required></div>
+<button class="al-botao cheio" id="b1" type="submit">Enviar código</button>
+<div class="al-acoes"><a class="al-link" href="/area-logada/entrar/">Voltar para entrar</a></div>
+</form>
+<form id="f2" novalidate hidden>
+<p id="msgcod" style="margin-top:0"></p>
+<div class="al-campo al-codigo"><label for="cod">Código recebido</label><input id="cod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></div>
+<button class="al-botao cheio" id="b2" type="submit">Confirmar código</button>
+<div class="al-acoes"><button class="al-link" id="reenv" type="button">Enviar outro código</button><button class="al-link" id="troca" type="button">Trocar e-mail</button></div>
+</form>
+<form id="f3" novalidate hidden>
+<div class="al-campo"><label for="s1">Nova senha</label><div class="al-senha"><input id="s1" type="password" autocomplete="new-password" minlength="8" maxlength="72" required><button type="button" id="ver" aria-pressed="false">Mostrar</button></div><span class="dica">De 8 a 72 caracteres, com letras e números.</span></div>
+<div class="al-campo"><label for="s2">Repita a nova senha</label><input id="s2" type="password" autocomplete="new-password" required></div>
+<button class="al-botao cheio" id="b3" type="submit">Salvar nova senha</button>
+</form>
+<div id="fim" hidden><div class="al-aviso ok">Senha alterada. Você já pode entrar com a nova senha.</div><a class="al-botao cheio" href="/area-logada/entrar/">Ir para entrar</a></div>
+</section>
+</main>
+<footer class="al-rodape">
+<img src="/img/logo_ieim_completo_branco.svg" alt="Igreja Evangélica Irmãos Menonitas" width="150">
+<nav aria-label="Rodapé"><a href="/privacidade/">Privacidade</a><a href="/cookies/">Cookies</a><a href="/termos/">Termos</a></nav>
+<p>Igreja Evangélica Irmãos Menonitas · CNPJ 26.856.633/0001-90<br>Rua Camapuã, 141, Amambaí, Campo Grande/MS · CEP 79008-270</p>
+</footer>
+<script src="/area-logada/area-logada.js"></script>
+<script>
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var aviso = $('aviso'), email = '', ticket = '', ate = 0;
+  function passo(n) {
+    ['f1', 'f2', 'f3'].forEach(function (id, i) { $(id).hidden = (i + 1 !== n); });
+    $('sub').textContent = n === 1 ? 'Informe o e-mail do seu cadastro.' : n === 2 ? 'Digite o código que enviamos.' : 'Crie a sua nova senha.';
+    AL.esconder(aviso);
+  }
+  function cronometro() {
+    var b = $('reenv');
+    (function t() { var s = Math.ceil((ate - Date.now()) / 1000); if (s > 0) { b.disabled = true; b.textContent = 'Enviar outro código (' + s + 's)'; setTimeout(t, 1000); } else { b.disabled = false; b.textContent = 'Enviar outro código'; } })();
+  }
+  function enviarCodigo(btn, aoFim) {
+    AL.ocupado(btn, true, 'Enviando...');
+    AL.chamar('codigo', { email: email, finalidade: 'senha', token: '' }).then(function () { AL.ocupado(btn, false); ate = Date.now() + 60000; cronometro(); aoFim(); })
+      .catch(function (e) { AL.ocupado(btn, false); AL.mostrar(aviso, 'erro', e.mensagem); });
+  }
+  $('f1').addEventListener('submit', function (ev) {
+    ev.preventDefault(); email = $('email').value.trim().toLowerCase();
+    if (!email) { AL.mostrar(aviso, 'erro', 'Informe o seu e-mail.'); return; }
+    enviarCodigo($('b1'), function () { $('msgcod').textContent = 'Se este e-mail tiver cadastro, o código de 6 números chega em instantes e vale por 10 minutos.'; passo(2); $('cod').focus(); });
+  });
+  $('reenv').addEventListener('click', function () { enviarCodigo($('reenv'), function () { AL.mostrar(aviso, 'ok', 'Pedido enviado. Confira a caixa de entrada.'); }); });
+  $('troca').addEventListener('click', function () { passo(1); $('email').focus(); });
+  $('f2').addEventListener('submit', function (ev) {
+    ev.preventDefault(); var b = $('b2'); AL.ocupado(b, true, 'Conferindo...');
+    AL.chamar('verificar', { email: email, codigo: $('cod').value, finalidade: 'senha', token: '' }).then(function (r) { AL.ocupado(b, false); ticket = r.ticket; passo(3); $('s1').focus(); })
+      .catch(function (e) { AL.ocupado(b, false); AL.mostrar(aviso, 'erro', e.mensagem); });
+  });
+  AL.verSenha($('s1'), $('ver'));
+  $('f3').addEventListener('submit', function (ev) {
+    ev.preventDefault(); AL.esconder(aviso);
+    if ($('s1').value !== $('s2').value) { AL.mostrar(aviso, 'erro', 'As duas senhas não são iguais.'); return; }
+    var b = $('b3'); AL.ocupado(b, true, 'Salvando...');
+    AL.chamar('redefinir', { ticket: ticket, senha: $('s1').value, token: '' }).then(function () { AL.limparSessao(); $('f3').hidden = true; $('sub').textContent = 'Tudo certo.'; $('fim').hidden = false; })
+      .catch(function (e) { AL.ocupado(b, false); if (e.erro === 'ticket') passo(1); AL.mostrar(aviso, 'erro', e.mensagem); });
+  });
+})();
+</script>
+</body>
+</html>

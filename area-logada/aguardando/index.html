@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aguardando aprovação | IEIM Campo Grande</title>
+<meta name="description" content="Seu cadastro está em análise pela IEIM Campo Grande.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#040405">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta property="og:title" content="Aguardando aprovação | IEIM Campo Grande">
+<meta property="og:description" content="Seu cadastro está em análise pela IEIM Campo Grande.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.irmaosmenonitas.com.br/img/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/area-logada/area-logada.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<script src="/avisos.js"></script>
+<script src="/menu.js"></script>
+<main class="al-fundo">
+<div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
+
+<div class="al-topo"><span class="sobre">Área de membros</span><h1>Cadastro em análise</h1><p id="sub">Estamos conferindo o seu pedido.</p></div>
+<section class="al-caixa">
+<div id="aviso" class="al-aviso" hidden role="alert"></div>
+<div id="conteudo"><p>Carregando...</p></div>
+<div class="al-acoes"><button class="al-botao" id="de-novo" type="button">Verificar de novo</button><button class="al-link" id="sai" type="button">Sair</button></div>
+</section>
+</main>
+<footer class="al-rodape">
+<img src="/img/logo_ieim_completo_branco.svg" alt="Igreja Evangélica Irmãos Menonitas" width="150">
+<nav aria-label="Rodapé"><a href="/privacidade/">Privacidade</a><a href="/cookies/">Cookies</a><a href="/termos/">Termos</a></nav>
+<p>Igreja Evangélica Irmãos Menonitas · CNPJ 26.856.633/0001-90<br>Rua Camapuã, 141, Amambaí, Campo Grande/MS · CEP 79008-270</p>
+</footer>
+<script src="/area-logada/area-logada.js"></script>
+<script>
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function verificar() {
+    AL.exigirSessao({ aceitaPendente: true }).then(function (u) {
+      if (u.status === 'aprovado') { location.replace('/area-logada/'); return; }
+      $('sub').textContent = 'Olá, ' + AL.primeiroNome(u.nome) + '.';
+      AL.limpar($('conteudo'));
+      $('conteudo').appendChild(AL.el('p', { texto: 'Recebemos o seu pedido de cadastro. Ele precisa da aprovação do administrador da área de membros.' }));
+      $('conteudo').appendChild(AL.el('p', { texto: 'Assim que for analisado, você recebe um e-mail em ' + u.email + '. Depois disso, é só entrar normalmente.' }));
+    }).catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
+  }
+  $('de-novo').addEventListener('click', verificar); $('sai').addEventListener('click', AL.sair);
+  verificar();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Área de membros | IEIM Campo Grande</title>
+<meta name="description" content="Área de membros da IEIM Campo Grande.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#040405">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta property="og:title" content="Área de membros | IEIM Campo Grande">
+<meta property="og:description" content="Área de membros da IEIM Campo Grande.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.irmaosmenonitas.com.br/img/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/area-logada/area-logada.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<script src="/avisos.js"></script>
+<script src="/menu.js"></script>
+<main class="al-fundo">
+<div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
+
+<div class="al-nav" id="barra"></div>
+<div class="al-topo largo"><span class="sobre">Área de membros</span><h1 id="ola">Olá</h1><p id="igr"></p><div class="al-chips" id="chips"></div></div>
+<section class="al-caixa larga">
+<div id="aviso" class="al-aviso" hidden role="alert"></div>
+<div id="faixa" class="al-aviso info" hidden></div>
+<div class="al-cartoes" id="cartoes"></div>
+</section>
+</main>
+<footer class="al-rodape">
+<img src="/img/logo_ieim_completo_branco.svg" alt="Igreja Evangélica Irmãos Menonitas" width="150">
+<nav aria-label="Rodapé"><a href="/privacidade/">Privacidade</a><a href="/cookies/">Cookies</a><a href="/termos/">Termos</a></nav>
+<p>Igreja Evangélica Irmãos Menonitas · CNPJ 26.856.633/0001-90<br>Rua Camapuã, 141, Amambaí, Campo Grande/MS · CEP 79008-270</p>
+</footer>
+<script src="/area-logada/area-logada.js"></script>
+<script>
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  AL.exigirSessao().then(function (u) {
+    AL.barra($('barra'), u, 'inicio');
+    $('ola').textContent = 'Olá, ' + AL.primeiroNome(u.nome);
+    $('igr').textContent = u.igreja ? 'Igreja ' + u.igreja : '';
+    u.perfis.forEach(function (p) { $('chips').appendChild(AL.el('span', { classe: 'al-chip', texto: AL.rotuloPerfil(p) })); });
+    if (u.validacao === 'pendente') { $('faixa').hidden = false; $('faixa').textContent = 'A diretoria ainda vai confirmar o seu cadastro de membro. Enquanto isso, você já pode usar a área normalmente.'; }
+    if (u.validacao === 'recusado') { $('faixa').hidden = false; $('faixa').textContent = 'O seu cadastro está como visitante/frequentador. Para ajustar, fale com a diretoria.'; }
+    var c = $('cartoes');
+    c.appendChild(AL.el('a', { classe: 'al-cartao', href: '/area-logada/aniversariantes/' }, [AL.el('b', { texto: 'Aniversariantes' }), AL.el('span', { texto: 'Quem faz aniversário hoje, na semana e no mês.' })]));
+    if (u.admin.aprovar || u.admin.validar) c.appendChild(AL.el('a', { classe: 'al-cartao', href: '/area-logada/administracao/' }, [AL.el('b', { texto: 'Administração' }), AL.el('span', { texto: u.admin.aprovar ? 'Aprovações, validação de membros e usuários.' : 'Validação de membros.' })]));
+    AL.parabens(u);
+  }).catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
+})();
+</script>
+</body>
+</html>
