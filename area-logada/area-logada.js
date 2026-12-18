@@ -33,12 +33,12 @@
     voltar: svg('<path d="M14.5 5.5 8 12l6.5 6.5"/>'),
     sair: svg('<path d="M10 4.6H6.6A1.6 1.6 0 0 0 5 6.2v11.6a1.6 1.6 0 0 0 1.6 1.6H10"/><path d="m14.2 8 4 4-4 4M18.2 12H9.6"/>')
   };
-  // Itens fixos da barra. A Bíblia entra quando existir (pronto: true).
+  // Itens fixos da barra.
   var PRINCIPAL = [
     { id: 'inicio', href: '/area-logada/', txt: 'Início', ic: ICONES.inicio },
     { id: 'avisos', href: '/area-logada/avisos/', txt: 'Avisos', ic: ICONES.avisos },
     { id: 'oracao', href: '/area-logada/oracao/', txt: 'Oração', ic: ICONES.oracao },
-    { id: 'biblia', href: '/area-logada/biblia/', txt: 'Bíblia', ic: ICONES.biblia, pronto: false }
+    { id: 'biblia', href: '/area-logada/biblia/', txt: 'Bíblia', ic: ICONES.biblia }
   ];
   // Itens do painel "Mais".
   var MAIS = [
@@ -195,7 +195,7 @@
       var no = document.getElementById('barra');
       if (!no || !AL.token()) return;
       var c = location.pathname.replace(/\/+$/, '').split('/').pop();
-      var atual = { 'area-logada': 'inicio', avisos: 'avisos', aniversariantes: 'aniversariantes', oracao: 'oracao', 'como-voce-esta': 'cuidado', pix: 'pix', administracao: 'administracao' }[c] || '';
+      var atual = { 'area-logada': 'inicio', avisos: 'avisos', aniversariantes: 'aniversariantes', oracao: 'oracao', biblia: 'biblia', 'como-voce-esta': 'cuidado', pix: 'pix', administracao: 'administracao' }[c] || '';
       AL.desenharBarra(no, ler('ieim_admin') === '1', atual);
     },
 

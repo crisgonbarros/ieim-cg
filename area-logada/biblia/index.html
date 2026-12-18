@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bíblia | IEIM Campo Grande</title>
+<meta name="description" content="Bíblia Sagrada, Nova Tradução BibliaTodo (NTB-BR), no aplicativo da IEIM Campo Grande.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#040405">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/area-logada/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="App IEIM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta property="og:title" content="Bíblia | IEIM Campo Grande">
+<meta property="og:description" content="Bíblia Sagrada, Nova Tradução BibliaTodo (NTB-BR), no aplicativo da IEIM Campo Grande.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.irmaosmenonitas.com.br/img/og_ieim.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/area-logada/area-logada.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="tem-barra">
+<script src="/menu.js"></script>
+<nav class="al-tabs" id="barra" aria-label="Menu do aplicativo"></nav>
+<main class="al-fundo">
+<div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
+<div class="al-voltar largo"><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Voltar ao site</a></div>
+
+
+<div class="al-topo largo"><span class="sobre">Leitura</span><h1>Bíblia</h1><p>Nova Tradução BibliaTodo (NTB-BR)</p></div>
+<section class="al-caixa larga bb">
+<div id="aviso" class="al-aviso" hidden role="alert"></div>
+
+<div id="vLivros">
+<a class="bb-continuar" id="continuar" href="#" hidden><span>Continuar lendo</span><b id="contTxt"></b></a>
+<h2 class="bb-grupo">Antigo Testamento</h2>
+<div class="bb-grade" id="gAT"></div>
+<h2 class="bb-grupo">Novo Testamento</h2>
+<div class="bb-grade" id="gNT"></div>
+<p class="bb-rodape"><a href="#creditos">Créditos e licença do texto</a></p>
+</div>
+
+<div id="vCaps" hidden>
+<p class="bb-trilha"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Livros</a></p>
+<h2 class="bb-livro-tit" id="capsTit"></h2>
+<div class="bb-grade caps" id="gCaps"></div>
+</div>
+
+<div id="vLer" hidden>
+<p class="bb-trilha"><a id="lerLivro" href="#"></a></p>
+<div class="bb-cab"><h2 class="bb-livro-tit" id="lerTit"></h2><div class="bb-setas" id="lerNav" hidden><a class="bb-seta" id="bAnt_top" href="#" hidden><span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>Anterior</a><a class="bb-seta" id="bProx_top" href="#" hidden>Próximo<span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></span></a></div></div>
+<article class="bb-texto" id="texto" lang="pt-BR"></article>
+<div class="bb-setas base"><a class="bb-seta" id="bAnt_base" href="#" hidden><span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>Anterior</a><a class="bb-seta" id="bProx_base" href="#" hidden>Próximo<span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></span></a></div>
+<p class="bb-rodape">NTB-BR · <a href="#creditos">Créditos</a></p>
+</div>
+
+<div id="vCred" hidden>
+<p class="bb-trilha"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Bíblia</a></p>
+<h2 class="bb-livro-tit">Créditos</h2>
+<div class="bb-cred">
+<p>Bíblia Sagrada, Nova Tradução BibliaTodo (NTB-BR). Publicada por <a href="https://www.bibliatodo.org/pt/ntb-br/" target="_blank" rel="noopener">BibliaTodo Bible Society</a>, selo editorial da BibliaTodo LLC.</p>
+<p>Texto português NTB-BR © 2026 BibliaTodo LLC, quanto às suas próprias contribuições.</p>
+<p>A NTB-BR é uma tradução feita diretamente do hebraico, do aramaico e do grego. O texto é apresentado sem alterações, com a redação, a numeração e os títulos de seção da edição. Os trechos entre colchetes são leituras que a edição conserva, como Marcos 16:9–20 e João 7:53–8:11.</p>
+<p>Este aplicativo é uma publicação independente da Igreja Evangélica Irmãos Menonitas de Campo Grande. A BibliaTodo não patrocina nem endossa este aplicativo.</p>
+<p><a href="https://www.bibliatodo.org/pt/ntb-br/" target="_blank" rel="noopener">Página oficial da NTB-BR</a></p>
+</div>
+</div>
+</section>
+</main>
+<footer class="al-rodape">
+<img src="/img/logo_ieim_completo_branco.svg" alt="Igreja Evangélica Irmãos Menonitas" width="150">
+<nav aria-label="Rodapé"><a href="/privacidade/">Privacidade</a><a href="/cookies/">Cookies</a><a href="/termos/">Termos</a></nav>
+<p>Igreja Evangélica Irmãos Menonitas · CNPJ 26.856.633/0001-90<br>Rua Camapuã, 141, Amambaí, Campo Grande/MS · CEP 79008-270</p>
+</footer>
+<script src="/area-logada/area-logada.js"></script>
+<script>
+
+(function () {
+  var INDICE = [["GEN", "Gênesis", 50], ["EXO", "Êxodo", 40], ["LEV", "Levítico", 27], ["NUM", "Números", 36], ["DEU", "Deuteronômio", 34], ["JOS", "Josué", 24], ["JDG", "Juízes", 21], ["RUT", "Rute", 4], ["1SA", "1 Samuel", 31], ["2SA", "2 Samuel", 24], ["1KI", "1 Reis", 22], ["2KI", "2 Reis", 25], ["1CH", "1 Crônicas", 29], ["2CH", "2 Crônicas", 36], ["EZR", "Esdras", 10], ["NEH", "Neemias", 13], ["EST", "Ester", 10], ["JOB", "Jó", 42], ["PSA", "Salmos", 150], ["PRO", "Provérbios", 31], ["ECC", "Eclesiastes", 12], ["SNG", "Cânticos", 8], ["ISA", "Isaías", 66], ["JER", "Jeremias", 52], ["LAM", "Lamentações", 5], ["EZK", "Ezequiel", 48], ["DAN", "Daniel", 12], ["HOS", "Oséias", 14], ["JOL", "Joel", 3], ["AMO", "Amós", 9], ["OBA", "Obadias", 1], ["JON", "Jonas", 4], ["MIC", "Miquéias", 7], ["NAM", "Naum", 3], ["HAB", "Habacuque", 3], ["ZEP", "Sofonias", 3], ["HAG", "Ageu", 2], ["ZEC", "Zacarias", 14], ["MAL", "Malaquias", 4], ["MAT", "Mateus", 28], ["MRK", "Marcos", 16], ["LUK", "Lucas", 24], ["JHN", "João", 21], ["ACT", "Atos", 28], ["ROM", "Romanos", 16], ["1CO", "1 Coríntios", 16], ["2CO", "2 Coríntios", 13], ["GAL", "Gálatas", 6], ["EPH", "Efésios", 6], ["PHP", "Filipenses", 4], ["COL", "Colossenses", 4], ["1TH", "1 Tessalonicenses", 5], ["2TH", "2 Tessalonicenses", 3], ["1TI", "1 Timóteo", 6], ["2TI", "2 Timóteo", 4], ["TIT", "Tito", 3], ["PHM", "Filemom", 1], ["HEB", "Hebreus", 13], ["JAS", "Tiago", 5], ["1PE", "1 Pedro", 5], ["2PE", "2 Pedro", 3], ["1JN", "1 João", 5], ["2JN", "2 João", 1], ["3JN", "3 João", 1], ["JUD", "Judas", 1], ["REV", "Apocalipse", 22]];
+  var AT = INDICE.slice(0, 39), NT = INDICE.slice(39);
+  var $ = function (id) { return document.getElementById(id); };
+  var POS = 'ieim_biblia_pos', cache = {}, seq = 0;
+  var VIEWS = ['vLivros', 'vCaps', 'vLer', 'vCred'];
+
+  function lerPos() { try { return localStorage.getItem(POS) || ''; } catch (e) { return ''; } }
+  function gravarPos(v) { try { localStorage.setItem(POS, v); } catch (e) {} }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function achar(cod) { for (var i = 0; i < INDICE.length; i++) if (INDICE[i][0] === cod) return i; return -1; }
+  function mostrar(id) { VIEWS.forEach(function (v) { $(v).hidden = v !== id; }); window.scrollTo(0, 0); }
+
+  function carregar(cod) {
+    if (!cache[cod]) {
+      cache[cod] = fetch('/area-logada/biblia/dados/' + cod + '.json').then(function (r) {
+        if (!r.ok) throw new Error('x'); return r.json();
+      }).catch(function () { delete cache[cod]; throw new Error('Não consegui carregar este livro. Confira a internet e tente de novo.'); });
+    }
+    return cache[cod];
+  }
+
+  function grade(lista, no) {
+    no.textContent = '';
+    lista.forEach(function (l) {
+      var a = el('a', 'bb-livro', l[1]); a.href = '#' + l[0]; no.appendChild(a);
+    });
+  }
+
+  function viewLivros() {
+    grade(AT, $('gAT')); grade(NT, $('gNT'));
+    var p = lerPos().split('/'), i = achar(p[0]), c = $('continuar');
+    if (i >= 0 && +p[1] >= 1 && +p[1] <= INDICE[i][2]) {
+      c.hidden = false; c.href = '#' + p[0] + '/' + p[1]; $('contTxt').textContent = INDICE[i][1] + ' ' + p[1];
+    } else c.hidden = true;
+    mostrar('vLivros');
+  }
+
+  function viewCaps(i) {
+    var l = INDICE[i]; $('capsTit').textContent = l[1];
+    var g = $('gCaps'); g.textContent = '';
+    for (var n = 1; n <= l[2]; n++) { var a = el('a', 'bb-cap', String(n)); a.href = '#' + l[0] + '/' + n; g.appendChild(a); }
+    mostrar('vCaps');
+  }
+
+  /* Monta o texto: parágrafos, poesia (q1 a q3), estrofes e títulos, sem mudar uma letra do texto. */
+  function montar(cap) {
+    var f = cap.f || {}, P = {}, S = {};
+    (f.p || []).forEach(function (e) { (P[e[0]] = P[e[0]] || []).push(e); });
+    (f.s || []).forEach(function (n) { S[n] = 1; });
+    var raiz = document.createDocumentFragment(), cur = null, estilo = 0;
+    function novo(est, estrofe) {
+      cur = est ? el('div', 'bb-q bb-q' + est) : el('p', 'bb-par');
+      if (estrofe) cur.classList.add('bb-est');
+      raiz.appendChild(cur); estilo = est;
+    }
+    function juntar(txt, num) {
+      if (!cur) novo(estilo, false);
+      if (num != null) cur.appendChild(el('sup', 'bb-vn', String(num)));
+      if (txt) cur.appendChild(document.createTextNode(txt + ' '));
+    }
+    cap.v.forEach(function (v) {
+      var n = v[0], t = Array.from(v[1]), tit = v[2], sub = v[3];
+      var es = (P[n] || []).slice().sort(function (a, b) { return a[1] - b[1]; });
+      if (tit || sub) {
+        if (tit) raiz.appendChild(el('h3', 'bb-sec', tit));
+        if (sub) raiz.appendChild(el('p', 'bb-sub', sub));
+        cur = null;
+      }
+      if (!es.length) { juntar(t.join('').trim(), n); return; }
+      var pos = 0;
+      es.forEach(function (e) {
+        var off = e[1];
+        if (off === 0) { novo(e[2], S[n]); }
+        else { var seg = t.slice(pos, off).join('').trim(); if (seg) juntar(seg, pos === 0 ? n : null); novo(e[2], false); }
+        pos = off;
+      });
+      juntar(t.slice(pos).join('').trim(), pos === 0 ? n : null);
+    });
+    return raiz;
+  }
+
+  function viewLer(i, c) {
+    var l = INDICE[i], minha = ++seq;
+    $('lerTit').textContent = l[1] + ' ' + c;
+    $('lerLivro').href = '#' + l[0];
+    $('lerLivro').textContent = l[1];
+    var ant = null, prox = null;
+    if (c > 1) ant = [l[0], c - 1]; else if (i > 0) ant = [INDICE[i - 1][0], INDICE[i - 1][2]];
+    if (c < l[2]) prox = [l[0], c + 1]; else if (i < INDICE.length - 1) prox = [INDICE[i + 1][0], 1];
+    ['Ant', 'Prox'].forEach(function (k) {
+      var par = k === 'Ant' ? ant : prox;
+      ['top', 'base'].forEach(function (pos) {
+        var a = $('b' + k + '_' + pos);
+        if (par) { a.hidden = false; a.href = '#' + par[0] + '/' + par[1]; a.setAttribute('aria-label', (k === 'Ant' ? 'Capítulo anterior: ' : 'Próximo capítulo: ') + INDICE[achar(par[0])][1] + ' ' + par[1]); }
+        else a.hidden = true;
+      });
+    });
+    var corpo = $('texto'); corpo.textContent = ''; corpo.appendChild(el('p', 'bb-carregando', 'Carregando...'));
+    $('lerNav').hidden = true;
+    mostrar('vLer');
+    carregar(l[0]).then(function (livro) {
+      if (minha !== seq) return;
+      var cap = null; livro.c.forEach(function (x) { if (x.n === c) cap = x; });
+      corpo.textContent = '';
+      if (!cap) { corpo.appendChild(el('p', 'bb-carregando', 'Capítulo não encontrado.')); return; }
+      corpo.appendChild(montar(cap));
+      $('lerNav').hidden = false;
+      gravarPos(l[0] + '/' + c);
+      if (prox) carregar(prox[0]).catch(function () {});
+    }).catch(function (e) {
+      if (minha !== seq) return;
+      corpo.textContent = ''; corpo.appendChild(el('p', 'bb-carregando', e.message));
+    });
+  }
+
+  function rota() {
+    var h = decodeURIComponent(location.hash.replace(/^#/, '')), p = h.split('/');
+    if (h === 'creditos') { mostrar('vCred'); return; }
+    var i = achar(p[0]);
+    if (i < 0) { viewLivros(); return; }
+    var c = parseInt(p[1], 10);
+    if (p.length > 1 && c >= 1 && c <= INDICE[i][2]) viewLer(i, c); else viewCaps(i);
+  }
+
+  window.addEventListener('hashchange', rota);
+  rota();
+  AL.exigirSessao().then(function (u) { AL.barra($('barra'), u, 'biblia'); }).catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
+})();
+
+</script>
+</body>
+</html>
