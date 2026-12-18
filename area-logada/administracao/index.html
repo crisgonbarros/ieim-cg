@@ -33,12 +33,15 @@
 
 
 
-<div class="al-topo largo"><span class="sobre">Administração</span><h1>Administração</h1><p>Aprovações, validação de membros e usuários.</p></div>
+<div class="al-topo largo"><span class="sobre">Administração</span><h1>Administração</h1><p>Aprovações, pessoas e níveis de acesso.</p></div>
 <section class="al-caixa larga">
 <div id="aviso" class="al-aviso" hidden role="alert"></div>
 <div class="al-abas" role="tablist" id="abas"></div>
+<div class="al-barra-lista"><button type="button" class="al-botao pequeno claro" id="atualizar">Atualizar</button><button type="button" class="al-botao pequeno" id="novaPessoa" hidden>Adicionar pessoa</button></div>
+<div id="painelNova" class="al-painel" hidden></div>
 <div id="busca" class="al-campo" hidden><label for="q">Buscar por nome ou e-mail</label><input id="q" type="search"></div>
 <ul class="al-lista" id="lista"><li class="al-vazio">Carregando...</li></ul>
+<div id="transf" hidden></div>
 </section>
 </main>
 <footer class="al-rodape">
@@ -51,16 +54,70 @@
 
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var eu = null, abaAtual = '', pend = { aprovacoes: [], validacoes: [] }, todos = [];
+  var eu = null, abaAtual = '', pend = { aprovacoes: [], validacoes: [] }, todos = [], listaMin = null;
   var rotuloTipo = { membro: 'Membro', visitante: 'Visitante', lider: 'Líder de ministério', diretoria: 'Diretoria', 'pastor(a)': 'Pastor(a)' };
+  var CARGOS = { diretoria: ['Presidente', 'Vice-presidente', '1º Tesoureiro(a)', '2º Tesoureiro(a)', 'Secretário(a)'],
+    'pastor(a)': ['Pastor presidente', 'Pastor coordenador de ministérios', 'Pastor de congregação', 'Pastor(a) auxiliar'] };
+  var NIVEIS = [['pastor(a)', 'Pastor(a)'], ['diretoria', 'Diretoria'], ['lider', 'Líder de ministério'], ['membro', 'Membro'], ['visitante', 'Visitante ou frequentador']];
 
+  function niveisTexto(f) {
+    if (f.perfisDet && f.perfisDet.length) return f.perfisDet.map(AL.rotuloPerfil).join(' · ');
+    return rotuloTipo[f.tipo] || f.tipo;
+  }
   function meta(f) {
-    var partes = [rotuloTipo[f.tipo] || f.tipo];
-    if (f.cargo) partes.push(f.cargo);
+    var partes = [niveisTexto(f)];
     if (f.igreja) partes.push('Igreja ' + f.igreja);
     var linhas = [AL.el('p', { classe: 'meta', texto: partes.join(' · ') }), AL.el('p', { classe: 'meta', texto: f.email + (f.telefone ? ' · ' + f.telefone : '') })];
     if (f.ministerios && f.ministerios.length) linhas.push(AL.el('p', { classe: 'meta', texto: 'Ministérios: ' + f.ministerios.join(', ') }));
     return linhas;
+  }
+  function ministerios() {
+    if (listaMin) return Promise.resolve(listaMin);
+    return AL.chamar('ministerios', { token: '' }).then(function (r) { listaMin = r.ministerios; return listaMin; });
+  }
+
+  /* Escolha de níveis (usada ao adicionar e ao alterar). */
+  function editorNiveis(inicial) {
+    var raiz = AL.el('div', { classe: 'al-niveis' }), caixas = {}, selects = {}, blocoMin = AL.el('div', { classe: 'al-checks' }), marcados = {};
+    ((inicial && inicial.ministeriosIds) || []).forEach(function (id) { marcados[id] = true; });
+    var atuais = {};
+    ((inicial && inicial.perfisDet) || []).forEach(function (p) { if (p.perfil !== 'master') atuais[p.perfil] = p.cargo; });
+    NIVEIS.forEach(function (n) {
+      var cx = AL.el('input', { type: 'checkbox', value: n[0] }); cx.checked = atuais[n[0]] !== undefined; caixas[n[0]] = cx;
+      var linha = AL.el('label', { classe: 'al-nivel' }, [cx, ' ' + n[1]]);
+      raiz.appendChild(linha);
+      if (CARGOS[n[0]]) {
+        var sel = AL.el('select', { 'aria-label': 'Cargo em ' + n[1] }, CARGOS[n[0]].map(function (c) { return AL.el('option', { value: c, texto: c }); }));
+        if (atuais[n[0]]) sel.value = atuais[n[0]];
+        sel.hidden = !cx.checked; selects[n[0]] = sel; raiz.appendChild(sel);
+      }
+      if (n[0] === 'lider') { blocoMin.hidden = !cx.checked; raiz.appendChild(blocoMin); }
+      cx.addEventListener('change', function () {
+        if (selects[n[0]]) selects[n[0]].hidden = !cx.checked;
+        if (n[0] === 'lider') blocoMin.hidden = !cx.checked;
+        if (cx.checked) {
+          if (n[0] === 'visitante') { ['pastor(a)', 'diretoria', 'lider', 'membro'].forEach(function (o) { caixas[o].checked = false; caixas[o].dispatchEvent(new Event('change')); }); }
+          else if (caixas.visitante.checked) { caixas.visitante.checked = false; }
+        }
+      });
+    });
+    ministerios().then(function (l) {
+      var grupo = null;
+      l.forEach(function (m) {
+        if (m.grupo !== grupo) { grupo = m.grupo; blocoMin.appendChild(AL.el('h4', { texto: grupo })); }
+        var cx = AL.el('input', { type: 'checkbox', value: m.id }); cx.checked = !!marcados[m.id];
+        blocoMin.appendChild(AL.el('label', {}, [cx, m.nome]));
+      });
+    }).catch(function () { blocoMin.appendChild(AL.el('p', { classe: 'meta', texto: 'Não foi possível carregar os ministérios. Atualize a página.' })); });
+    return {
+      no: raiz,
+      obter: function () {
+        var perfis = [];
+        NIVEIS.forEach(function (n) { if (caixas[n[0]].checked) perfis.push({ perfil: n[0], cargo: selects[n[0]] ? selects[n[0]].value : '' }); });
+        var ms = Array.prototype.map.call(blocoMin.querySelectorAll('input:checked'), function (i) { return i.value; });
+        return { perfis: perfis, ministerios: ms };
+      }
+    };
   }
 
   /* Botão que abre uma confirmação ao lado, sem janela do navegador. */
@@ -68,7 +125,7 @@
     var b = AL.el('button', { type: 'button', classe: 'al-botao pequeno ' + classe, texto: rotulo });
     b.addEventListener('click', function () {
       var antiga = cartao.querySelector('.confirma'); if (antiga) antiga.remove();
-      var escolha = null, caixa = AL.el('div', { classe: 'confirma' }), erro = AL.el('p', { classe: 'meta', style: 'color:#c0261d', texto: '' });
+      var escolha = null, caixa = AL.el('div', { classe: 'confirma' }), erro = AL.el('p', { classe: 'meta', style: 'color:#ff9d96', texto: '' });
       caixa.appendChild(AL.el('p', { texto: pergunta }));
       if (opcoes) {
         opcoes.forEach(function (o, i) {
@@ -89,11 +146,35 @@
     botoes.appendChild(b);
   }
 
+  /* Painel com campos/níveis dentro do cartão. */
+  function painel(cartao, botoes, rotulo, montar, enviar) {
+    var b = AL.el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: rotulo });
+    b.addEventListener('click', function () {
+      var antigo = cartao.querySelector('.confirma'); if (antigo) antigo.remove();
+      var caixa = AL.el('div', { classe: 'confirma' }), erro = AL.el('p', { classe: 'meta', style: 'color:#ff9d96', texto: '' });
+      var ctl = montar(caixa);
+      var ok = AL.el('button', { type: 'button', classe: 'al-botao pequeno verde', texto: 'Salvar' });
+      var nao = AL.el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: 'Cancelar', onclick: function () { caixa.remove(); } });
+      ok.addEventListener('click', function () {
+        AL.ocupado(ok, true, 'Salvando...');
+        enviar(ctl).then(carregar).catch(function (e) { AL.ocupado(ok, false); erro.textContent = e.mensagem; });
+      });
+      caixa.appendChild(AL.el('div', { classe: 'botoes' }, [ok, nao])); caixa.appendChild(erro);
+      cartao.appendChild(caixa);
+    });
+    botoes.appendChild(b);
+  }
+
+  function campo(rotulo, tipo, valor) {
+    var i = AL.el('input', { type: tipo, maxlength: '120' }); i.value = valor || '';
+    return { no: AL.el('div', { classe: 'al-campo' }, [AL.el('label', { texto: rotulo }), i]), input: i };
+  }
+
   function cartao(f, tipoLista) {
     var li = AL.el('li', { classe: 'al-item' }), botoes = AL.el('div', { classe: 'botoes' });
     li.appendChild(AL.el('h3', { texto: f.nome }));
     meta(f).forEach(function (m) { li.appendChild(m); });
-    var id = f.id;
+    var id = f.id, gere = eu.admin.gerir, souMaster = eu.admin.master, euMesmo = f.id === eu.id;
     if (tipoLista === 'aprovacoes') {
       acao(li, botoes, 'Aprovar', 'verde', 'Aprovar ' + f.nome + ' como ' + (rotuloTipo[f.tipo] || f.tipo).toLowerCase() + '? A pessoa recebe um e-mail.', function () { return AL.chamar('aprovar', { id: id }); });
       acao(li, botoes, 'Não aprovar', 'perigo', 'Não aprovar o pedido. Como a pessoa deve ficar?', function (v) { return AL.chamar('recusar', { id: id, novoTipo: v }); },
@@ -102,20 +183,53 @@
       acao(li, botoes, 'Validar membro', 'verde', 'Confirmar ' + f.nome + ' como membro?', function () { return AL.chamar('validar', { id: id }); });
       acao(li, botoes, 'Não validar', 'perigo', 'Não validar. ' + f.nome + ' passa a constar como visitante/frequentador.', function () { return AL.chamar('naovalidar', { id: id }); });
     } else {
+      var tags = AL.el('div', { classe: 'al-tags' });
+      if (f.master) tags.appendChild(AL.el('span', { classe: 'al-tag ok', texto: 'Administrador' }));
       var st = f.status === 'aprovado' ? ['ok', 'Ativo'] : f.status === 'pendente' ? ['pend', 'Pendente'] : ['bloq', 'Bloqueado'];
-      li.insertBefore(AL.el('span', { classe: 'al-tag ' + st[0], texto: st[1] }), li.firstChild.nextSibling);
-      if (f.id === eu.id) { /* o próprio administrador não se bloqueia */ }
-      else if (f.status === 'aprovado') acao(li, botoes, 'Bloquear acesso', 'perigo', 'Bloquear ' + f.nome + '? A pessoa perde o acesso agora e é avisada por e-mail.', function () { return AL.chamar('bloquear', { id: id }); });
-      else if (f.status === 'bloqueado') acao(li, botoes, 'Liberar acesso', 'verde', 'Liberar o acesso de ' + f.nome + '?', function () { return AL.chamar('desbloquear', { id: id }); });
+      tags.appendChild(AL.el('span', { classe: 'al-tag ' + st[0], texto: st[1] }));
+      if (f.semSenha && f.status === 'aprovado') tags.appendChild(AL.el('span', { classe: 'al-tag pend', texto: 'Ainda não criou a senha' }));
+      li.insertBefore(tags, li.firstChild.nextSibling);
+      if (gere && !euMesmo && !f.master && f.status !== 'pendente') {
+        painel(li, botoes, 'Alterar níveis', function (caixa) {
+          var ed = editorNiveis(f); caixa.appendChild(ed.no); return ed;
+        }, function (ed) { var d = ed.obter(); return AL.chamar('alterarPerfis', { id: id, perfis: d.perfis, ministerios: d.ministerios }); });
+      }
+      if (gere && f.semSenha && f.status === 'aprovado') {
+        painel(li, botoes, 'Corrigir nome ou e-mail', function (caixa) {
+          var n = campo('Nome completo', 'text', f.nome), e = campo('E-mail', 'email', f.email);
+          caixa.appendChild(n.no); caixa.appendChild(e.no); return { n: n.input, e: e.input };
+        }, function (c) { return AL.chamar('editarPreCadastro', { id: id, nome: c.n.value, email: c.e.value, telefone: f.telefone }); });
+      }
+      if (souMaster && !euMesmo && !f.master) {
+        if (f.status === 'aprovado') acao(li, botoes, 'Bloquear acesso', 'perigo', 'Bloquear ' + f.nome + '? A pessoa perde o acesso agora e é avisada por e-mail.', function () { return AL.chamar('bloquear', { id: id }); });
+        else if (f.status === 'bloqueado') acao(li, botoes, 'Liberar acesso', 'verde', 'Liberar o acesso de ' + f.nome + '?', function () { return AL.chamar('desbloquear', { id: id }); });
+        acao(li, botoes, 'Excluir', 'perigo', 'Excluir ' + f.nome + ' de vez? O cadastro, os níveis, os pedidos de oração e as respostas dela somem e isso não tem volta.', function () { return AL.chamar('excluirUsuario', { id: id, confirmar: true }); });
+      }
     }
     if (botoes.childNodes.length) li.appendChild(botoes);
     return li;
   }
 
+  function lista() {
+    if (abaAtual === 'pessoas') {
+      var q = $('q').value.trim().toLowerCase();
+      return todos.filter(function (f) { return !q || (f.nome + ' ' + f.email).toLowerCase().indexOf(q) !== -1; });
+    }
+    if (abaAtual === 'precad') return todos.filter(function (f) { return f.semSenha && f.status === 'aprovado'; });
+    return pend[abaAtual] || [];
+  }
+
   function desenhar() {
-    var ul = $('lista'); AL.limpar(ul); $('busca').hidden = abaAtual !== 'usuarios';
-    var l = abaAtual === 'usuarios' ? todos.filter(function (f) { var q = $('q').value.trim().toLowerCase(); return !q || (f.nome + ' ' + f.email).toLowerCase().indexOf(q) !== -1; }) : pend[abaAtual];
-    if (!l.length) { ul.appendChild(AL.el('li', { classe: 'al-vazio', texto: abaAtual === 'aprovacoes' ? 'Nenhum pedido aguardando aprovação.' : abaAtual === 'validacoes' ? 'Nenhum membro aguardando validação.' : 'Nenhum usuário encontrado.' })); return; }
+    var ul = $('lista'); AL.limpar(ul);
+    var transf = abaAtual === 'transferir';
+    $('busca').hidden = abaAtual !== 'pessoas'; $('novaPessoa').hidden = abaAtual !== 'pessoas'; $('transf').hidden = !transf; ul.hidden = transf;
+    if (abaAtual !== 'pessoas') $('painelNova').hidden = true;
+    if (transf) { desenharTransferencia(); return; }
+    var l = lista();
+    if (!l.length) {
+      var v = { aprovacoes: 'Nenhum pedido aguardando aprovação.', validacoes: 'Nenhum membro aguardando validação.', precad: 'Todos os pré-cadastrados já entraram.', pessoas: 'Nenhum usuário encontrado.' };
+      ul.appendChild(AL.el('li', { classe: 'al-vazio', texto: v[abaAtual] })); return;
+    }
     l.forEach(function (f) { ul.appendChild(cartao(f, abaAtual)); });
   }
 
@@ -129,10 +243,11 @@
 
   function abas() {
     var no = $('abas'); AL.limpar(no);
-    var def = [];
+    var def = [], sem = todos.filter(function (f) { return f.semSenha && f.status === 'aprovado'; }).length;
     if (eu.admin.aprovar) def.push(['aprovacoes', 'Aprovações', pend.aprovacoes.length]);
     if (eu.admin.validar) def.push(['validacoes', 'Validar membros', pend.validacoes.length]);
-    if (eu.admin.usuarios) def.push(['usuarios', 'Usuários', 0]);
+    if (eu.admin.gerir) { def.push(['pessoas', 'Pessoas', 0]); def.push(['precad', 'Ainda não entraram', sem]); }
+    if (eu.admin.master) def.push(['transferir', 'Transferir administrador', 0]);
     if (!abaAtual || !def.some(function (d) { return d[0] === abaAtual; })) abaAtual = def[0][0];
     def.forEach(function (d) {
       var b = AL.el('button', { type: 'button', role: 'tab', 'aria-selected': d[0] === abaAtual ? 'true' : 'false' }, [d[1], d[2] ? AL.el('span', { classe: 'num', texto: String(d[2]) }) : null]);
@@ -143,15 +258,79 @@
 
   function carregar() {
     AL.esconder($('aviso'));
-    var p = [AL.chamar('pendencias')];
-    if (eu.admin.usuarios) p.push(AL.chamar('usuarios'));
+    var p = [(eu.admin.aprovar || eu.admin.validar) ? AL.chamar('pendencias') : Promise.resolve({ aprovacoes: [], validacoes: [] })];
+    if (eu.admin.gerir) p.push(AL.chamar('usuarios'));
     return Promise.all(p).then(function (r) { pend = r[0]; todos = r[1] ? ordenar(r[1].usuarios) : []; abas(); desenhar(); })
       .catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
   }
 
+  /* Adicionar pessoa */
+  function abrirNova() {
+    var p = $('painelNova'); AL.limpar(p); p.hidden = false;
+    var n = campo('Nome completo', 'text', ''), e = campo('E-mail', 'email', ''), t = campo('Telefone (opcional)', 'tel', '');
+    var ed = editorNiveis({ perfisDet: [{ perfil: 'membro', cargo: '' }], ministeriosIds: [] });
+    var erro = AL.el('p', { classe: 'meta', style: 'color:#ff9d96', texto: '' });
+    var ok = AL.el('button', { type: 'button', classe: 'al-botao pequeno verde', texto: 'Adicionar' });
+    var nao = AL.el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: 'Cancelar', onclick: function () { p.hidden = true; } });
+    ok.addEventListener('click', function () {
+      var d = ed.obter(); AL.ocupado(ok, true, 'Salvando...');
+      AL.chamar('adicionarPessoa', { nome: n.input.value, email: e.input.value, telefone: t.input.value, perfis: d.perfis, ministerios: d.ministerios })
+        .then(function () { p.hidden = true; abaAtual = 'precad'; return carregar(); })
+        .then(function () { AL.mostrar($('aviso'), 'ok', 'Pessoa adicionada. Ela entra pelo "Cadastro" com este e-mail e cria a senha.'); })
+        .catch(function (x) { AL.ocupado(ok, false); erro.textContent = x.mensagem; });
+    });
+    p.appendChild(AL.el('h3', { texto: 'Adicionar pessoa' }));
+    p.appendChild(n.no); p.appendChild(e.no); p.appendChild(t.no);
+    p.appendChild(AL.el('span', { classe: 'al-rotulo', texto: 'Níveis de acesso' })); p.appendChild(ed.no);
+    p.appendChild(AL.el('div', { classe: 'botoes' }, [ok, nao])); p.appendChild(erro);
+    n.input.focus();
+  }
+
+  /* Transferir o administrador (senha + código no e-mail + confirmação) */
+  function desenharTransferencia() {
+    var no = $('transf'); AL.limpar(no);
+    var candidatos = todos.filter(function (f) { return f.id !== eu.id && !f.master && f.status === 'aprovado' && !f.semSenha; });
+    no.appendChild(AL.el('div', { classe: 'al-aviso info', texto: 'O administrador é sempre uma pessoa só. Ao transferir, você deixa de ser o administrador do sistema, mas continua com os seus outros níveis.' }));
+    if (!candidatos.length) { no.appendChild(AL.el('p', { classe: 'al-vazio', texto: 'Ninguém está apto agora. A pessoa precisa já ter entrado e criado a senha.' })); return; }
+    var sel = AL.el('select', {}, [AL.el('option', { value: '', texto: 'Escolha a pessoa' })].concat(candidatos.map(function (f) { return AL.el('option', { value: f.id, texto: f.nome + ' (' + f.email + ')' }); })));
+    var senha = AL.el('input', { type: 'password', autocomplete: 'current-password' });
+    var erro = AL.el('p', { classe: 'meta', style: 'color:#ff9d96', texto: '' });
+    var passo1 = AL.el('button', { type: 'button', classe: 'al-botao pequeno', texto: 'Enviar código para o meu e-mail' });
+    var bloco2 = AL.el('div', { hidden: 'hidden' });
+    var cod = AL.el('input', { type: 'text', inputmode: 'numeric', maxlength: '6', autocomplete: 'one-time-code' });
+    var cx = AL.el('input', { type: 'checkbox' });
+    var passo2 = AL.el('button', { type: 'button', classe: 'al-botao pequeno perigo', texto: 'Transferir administrador' });
+    bloco2.appendChild(AL.el('div', { classe: 'al-campo' }, [AL.el('label', { texto: 'Código enviado ao seu e-mail' }), cod]));
+    bloco2.appendChild(AL.el('label', { classe: 'al-consent' }, [cx, AL.el('span', { texto: 'Entendo que vou deixar de ser o administrador do sistema e que só o novo administrador poderá devolver esse nível.' })]));
+    bloco2.appendChild(passo2);
+    no.appendChild(AL.el('div', { classe: 'al-campo' }, [AL.el('label', { texto: 'Quem será o novo administrador?' }), sel]));
+    no.appendChild(AL.el('div', { classe: 'al-campo' }, [AL.el('label', { texto: 'Sua senha' }), senha]));
+    no.appendChild(passo1); no.appendChild(bloco2); no.appendChild(erro);
+    passo1.addEventListener('click', function () {
+      erro.textContent = ''; if (!sel.value) { erro.textContent = 'Escolha a pessoa.'; return; }
+      AL.ocupado(passo1, true, 'Enviando...');
+      AL.chamar('transferirPedir', { id: sel.value, senha: senha.value }).then(function () {
+        AL.ocupado(passo1, false); bloco2.hidden = false; sel.disabled = true; senha.disabled = true; passo1.hidden = true; cod.focus();
+        AL.mostrar($('aviso'), 'ok', 'Enviamos um código de 6 números para o seu e-mail. Ele vale por 10 minutos.');
+      }).catch(function (e) { AL.ocupado(passo1, false); erro.textContent = e.mensagem; });
+    });
+    passo2.addEventListener('click', function () {
+      erro.textContent = ''; if (!cx.checked) { erro.textContent = 'Marque a confirmação para continuar.'; return; }
+      AL.ocupado(passo2, true, 'Transferindo...');
+      AL.chamar('transferirConfirmar', { id: sel.value, codigo: cod.value, confirmar: true }).then(function () {
+        AL.limpar(no); AL.mostrar($('aviso'), 'ok', 'Pronto. A pessoa escolhida agora é o administrador. Você continua com os seus outros níveis.');
+        setTimeout(function () { location.replace('/area-logada/'); }, 2500);
+      }).catch(function (e) { AL.ocupado(passo2, false); erro.textContent = e.mensagem; });
+    });
+  }
+
   $('q').addEventListener('input', desenhar);
+  $('novaPessoa').addEventListener('click', abrirNova);
+  $('atualizar').addEventListener('click', function () {
+    var b = $('atualizar'); AL.ocupado(b, true, 'Atualizando...'); carregar().then(function () { AL.ocupado(b, false); }, function () { AL.ocupado(b, false); });
+  });
   AL.exigirSessao().then(function (u) {
-    if (!u.admin.aprovar && !u.admin.validar) { location.replace('/area-logada/'); return; }
+    if (!u.admin.aprovar && !u.admin.validar && !u.admin.gerir) { location.replace('/area-logada/'); return; }
     eu = u; AL.barra($('barra'), u, 'administracao'); return carregar();
   }).catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
 })();

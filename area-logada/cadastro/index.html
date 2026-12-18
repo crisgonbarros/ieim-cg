@@ -120,10 +120,20 @@
     AL.chamar('verificar', { email: email, codigo: $('cod').value, finalidade: 'cadastro', token: '' }).then(function (r) {
       AL.ocupado(b, false);
       if (r.jaCadastrado) { AL.mostrar(aviso, 'info', 'Este e-mail já tem cadastro. Use "Entrar" ou, se esqueceu a senha, "Esqueci a senha".'); return; }
-      ticket = r.ticket; pre = r.pre; montarForm(); passo(3);
+      ticket = r.ticket; pre = r.pre; guardarTicket(); montarForm(); passo(3);
     }).catch(function (e) { AL.ocupado(b, false); AL.mostrar(aviso, 'erro', e.mensagem); });
   });
 
+  /* Se a página recarregar (comum no iPhone ao abrir o e-mail), o código já validado não se perde. */
+  var CH = 'ieim_cad_ticket';
+  function guardarTicket() { try { sessionStorage.setItem(CH, JSON.stringify({ email: email, ticket: ticket, pre: pre, ate: Date.now() + 25 * 60000 })); } catch (e) {} }
+  function apagarTicket() { try { sessionStorage.removeItem(CH); } catch (e) {} }
+  function restaurar() {
+    try {
+      var d = JSON.parse(sessionStorage.getItem(CH) || 'null');
+      if (d && d.ticket && d.ate > Date.now()) { email = d.email; ticket = d.ticket; pre = d.pre; $('email').value = email; montarForm(); passo(3); } else apagarTicket();
+    } catch (e) {}
+  }
   function montarForm() {
     if (pre) {
       $('blocoTipo').hidden = true; $('nome').value = pre.nome || '';
@@ -147,6 +157,7 @@
     r.addEventListener('change', function () { $('blocoLider').hidden = tipo() !== 'lider'; });
   });
   AL.mascaraFone($('tel')); AL.verSenha($('s1'), $('ver'));
+  restaurar();
   $('nasc').max = new Date().toISOString().slice(0, 10); $('conv').max = $('nasc').max; $('bat').max = $('nasc').max;
 
   $('f3').addEventListener('submit', function (ev) {
@@ -168,8 +179,8 @@
       ticket: ticket, senha: $('s1').value, token: '',
       dados: { tipo: tipo(), ministerios: mins, nome: $('nome').value, telefone: $('tel').value, endereco: $('end').value,
         estado_civil: $('civil').value, igreja: $('igreja').value, data_nascimento: $('nasc').value, data_conversao: $('conv').value, data_batismo: $('bat').value, consentimento: true }
-    }).then(function (r) { AL.guardarToken(r.token); location.replace(AL.destino(r.usuario)); })
-      .catch(function (e) { AL.ocupado(b, false); if (e.erro === 'ticket') { passo(1); } AL.mostrar(aviso, 'erro', e.mensagem); });
+    }).then(function (r) { apagarTicket(); AL.guardarToken(r.token); location.replace(AL.destino(r.usuario)); })
+      .catch(function (e) { AL.ocupado(b, false); if (e.erro === 'ticket') { apagarTicket(); passo(1); } AL.mostrar(aviso, 'erro', e.mensagem); });
   });
 })();
 </script>

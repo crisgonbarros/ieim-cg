@@ -87,16 +87,20 @@
   $('troca').addEventListener('click', function () { passo(1); $('email').focus(); });
   $('f2').addEventListener('submit', function (ev) {
     ev.preventDefault(); var b = $('b2'); AL.ocupado(b, true, 'Conferindo...');
-    AL.chamar('verificar', { email: email, codigo: $('cod').value, finalidade: 'senha', token: '' }).then(function (r) { AL.ocupado(b, false); ticket = r.ticket; passo(3); $('s1').focus(); })
+    AL.chamar('verificar', { email: email, codigo: $('cod').value, finalidade: 'senha', token: '' }).then(function (r) { AL.ocupado(b, false); ticket = r.ticket; try { sessionStorage.setItem('ieim_senha_ticket', JSON.stringify({ email: email, ticket: ticket, ate: Date.now() + 25 * 60000 })); } catch (x) {} passo(3); $('s1').focus(); })
       .catch(function (e) { AL.ocupado(b, false); AL.mostrar(aviso, 'erro', e.mensagem); });
   });
   AL.verSenha($('s1'), $('ver'));
+  try {
+    var d0 = JSON.parse(sessionStorage.getItem('ieim_senha_ticket') || 'null');
+    if (d0 && d0.ticket && d0.ate > Date.now()) { email = d0.email; ticket = d0.ticket; $('email').value = email; passo(3); } else sessionStorage.removeItem('ieim_senha_ticket');
+  } catch (x) {}
   $('f3').addEventListener('submit', function (ev) {
     ev.preventDefault(); AL.esconder(aviso);
     if ($('s1').value !== $('s2').value) { AL.mostrar(aviso, 'erro', 'As duas senhas não são iguais.'); return; }
     var b = $('b3'); AL.ocupado(b, true, 'Salvando...');
-    AL.chamar('redefinir', { ticket: ticket, senha: $('s1').value, token: '' }).then(function () { AL.limparSessao(); $('f3').hidden = true; $('sub').textContent = 'Tudo certo.'; $('fim').hidden = false; })
-      .catch(function (e) { AL.ocupado(b, false); if (e.erro === 'ticket') passo(1); AL.mostrar(aviso, 'erro', e.mensagem); });
+    AL.chamar('redefinir', { ticket: ticket, senha: $('s1').value, token: '' }).then(function () { try { sessionStorage.removeItem('ieim_senha_ticket'); } catch (x) {} AL.limparSessao(); $('f3').hidden = true; $('sub').textContent = 'Tudo certo.'; $('fim').hidden = false; })
+      .catch(function (e) { AL.ocupado(b, false); if (e.erro === 'ticket') { try { sessionStorage.removeItem('ieim_senha_ticket'); } catch (x) {} passo(1); } AL.mostrar(aviso, 'erro', e.mensagem); });
   });
 })();
 </script>

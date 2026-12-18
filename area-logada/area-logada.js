@@ -185,7 +185,7 @@
 
     /* Resposta do servidor: só redesenha se o item Administração mudou em relação ao que já está na tela. */
     barra: function (no, u, atual) {
-      var admin = !!(u.admin && (u.admin.aprovar || u.admin.validar));
+      var admin = !!(u.admin && (u.admin.aprovar || u.admin.validar || u.admin.gerir));
       guardar('ieim_admin', admin ? '1' : null);
       if (no.dataset.admin !== (admin ? '1' : '0') || !no.firstChild) AL.desenharBarra(no, admin, atual);
     },
