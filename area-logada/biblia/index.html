@@ -30,7 +30,7 @@
 <nav class="al-tabs" id="barra" aria-label="Menu do aplicativo"></nav>
 <main class="al-fundo">
 <div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
-<div class="al-voltar largo"><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Voltar ao site</a></div>
+
 
 
 <div class="al-topo largo"><span class="sobre">Leitura</span><h1>Bíblia</h1><p>Nova Tradução BibliaTodo (NTB-BR)</p></div>
@@ -53,10 +53,11 @@
 </div>
 
 <div id="vLer" hidden>
-<p class="bb-trilha"><a id="lerLivro" href="#"></a></p>
+<p class="bb-trilha"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Livros</a><span class="bb-sep" aria-hidden="true">·</span><a id="lerLivro" href="#"></a></p>
 <div class="bb-cab"><h2 class="bb-livro-tit" id="lerTit"></h2><div class="bb-setas" id="lerNav" hidden><a class="bb-seta" id="bAnt_top" href="#" hidden><span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>Anterior</a><a class="bb-seta" id="bProx_top" href="#" hidden>Próximo<span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></span></a></div></div>
 <article class="bb-texto" id="texto" lang="pt-BR"></article>
 <div class="bb-setas base"><a class="bb-seta" id="bAnt_base" href="#" hidden><span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>Anterior</a><a class="bb-seta" id="bProx_base" href="#" hidden>Próximo<span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></span></a></div>
+<p class="bb-trilha base"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Livros</a><span class="bb-sep" aria-hidden="true">·</span><a id="lerLivro2" href="#"></a></p>
 <p class="bb-rodape">NTB-BR · <a href="#creditos">Créditos</a></p>
 </div>
 
@@ -168,6 +169,7 @@
     $('lerTit').textContent = l[1] + ' ' + c;
     $('lerLivro').href = '#' + l[0];
     $('lerLivro').textContent = l[1];
+    $('lerLivro2').href = '#' + l[0]; $('lerLivro2').textContent = l[1];
     var ant = null, prox = null;
     if (c > 1) ant = [l[0], c - 1]; else if (i > 0) ant = [INDICE[i - 1][0], INDICE[i - 1][2]];
     if (c < l[2]) prox = [l[0], c + 1]; else if (i < INDICE.length - 1) prox = [INDICE[i + 1][0], 1];
