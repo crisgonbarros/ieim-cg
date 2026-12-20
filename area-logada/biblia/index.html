@@ -219,9 +219,8 @@
     }
     bt.appendChild(nao); box.appendChild(bt); box.appendChild(erro);
     if (v) {
-      var sp = document.querySelector('#texto .bb-vs[data-v="' + v + '"]'), b = sp;
-      while (b && b.parentNode !== $('texto')) b = b.parentNode;
-      if (b) b.parentNode.insertBefore(box, b.nextSibling); else $('notasBox').insertBefore(box, $('notasLista'));
+      var tr = document.querySelectorAll('#texto .bb-vs[data-v="' + v + '"]'), sp = tr[tr.length - 1];
+      if (sp) sp.parentNode.insertBefore(box, sp.nextSibling); else $('notasBox').insertBefore(box, $('notasLista'));
     } else $('notasBox').insertBefore(box, $('notasLista'));
     editor = box; ta.focus();
   }
