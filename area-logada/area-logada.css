@@ -321,3 +321,21 @@ a.al-bloco:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.45)}
 .bb-conf p{margin:0 0 10px}
 .bb-total{margin:26px 0 6px;text-align:center}
 .bb-total p{margin:0 0 10px;font-size:14px;opacity:.85}
+
+/* Bíblia: anotações */
+.bb-vn{cursor:pointer;padding:6px 5px;margin:-6px -1px -6px -5px;-webkit-tap-highlight-color:transparent}
+.bb-vs.bb-tn .bb-vn{color:#ffd36b}
+.bb-vs.bb-tn .bb-vn::after{content:'\270E';font-size:.9em;margin-left:1px}
+.bb-notas{margin:24px 0 6px}
+.bb-notas h3{margin:0 0 4px;font-size:17px}
+.bb-dica{margin:0 0 10px;font-size:13px;opacity:.7}
+.bb-dica:empty{display:none}
+.bb-nota{margin:0 0 12px;padding:12px 14px;border:1px solid rgba(255,255,255,.2);border-radius:14px;background:rgba(255,255,255,.06)}
+.bb-nota b,.bb-nota-ref{font-weight:700;color:#fff}
+.bb-nota-ref{text-decoration:none;border-bottom:1px solid rgba(255,255,255,.4)}
+.bb-nota-data{display:block;font-size:12px;opacity:.6;margin-top:2px}
+.bb-nota-txt{margin:6px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.5}
+.bb-editor{margin:10px 0 14px;padding:12px 14px;border:1px solid rgba(255,211,107,.5);border-radius:14px;background:rgba(255,211,107,.08);font-family:inherit}
+.bb-editor textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0 10px;font:inherit;font-size:16px;line-height:1.45;padding:10px 12px;border:1.5px solid rgba(255,255,255,.28);border-radius:12px;background:rgba(255,255,255,.09);color:#fff;resize:vertical;color-scheme:dark}
+.bb-erro{margin:8px 0 0;font-size:14px;color:#ff9d96}
+.bb-erro:empty{display:none}

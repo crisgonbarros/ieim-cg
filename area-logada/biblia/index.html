@@ -43,6 +43,7 @@
 </form>
 
 <div id="vLivros">
+<a class="bb-continuar" id="lnkNotas" href="#anotacoes"><span>Minhas anotações</span><b>Abrir</b></a>
 <a class="bb-continuar" id="continuar" href="#" hidden><span>Continuar lendo</span><b id="contTxt"></b></a>
 <h2 class="bb-grupo">Antigo Testamento</h2>
 <div class="bb-grade" id="gAT"></div>
@@ -64,10 +65,18 @@
 <p class="bb-trilha"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Livros</a><span class="bb-sep" aria-hidden="true">·</span><a id="lerLivro" href="#"></a></p>
 <div class="bb-cab"><h2 class="bb-livro-tit" id="lerTit"></h2><div class="bb-setas" id="lerNav" hidden><a class="bb-seta" id="bAnt_top" href="#" hidden><span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>Anterior</a><a class="bb-seta" id="bProx_top" href="#" hidden>Próximo<span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></span></a></div></div>
 <article class="bb-texto" id="texto" lang="pt-BR"></article>
+<div class="bb-notas" id="notasBox" hidden><h3>Minhas anotações deste capítulo</h3><p class="bb-dica">Toque no número de um versículo para anotar.</p><div id="notasLista"></div><button type="button" class="al-botao pequeno claro" id="btnNotaCap">Anotar o capítulo todo</button></div>
 <div class="bb-lido" id="lidoBox" hidden><button type="button" class="al-botao" id="btnLido">Marcar capítulo como lido</button></div>
 <div class="bb-setas base"><a class="bb-seta" id="bAnt_base" href="#" hidden><span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>Anterior</a><a class="bb-seta" id="bProx_base" href="#" hidden>Próximo<span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></span></a></div>
 <p class="bb-trilha base"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Livros</a><span class="bb-sep" aria-hidden="true">·</span><a id="lerLivro2" href="#"></a></p>
 <p class="bb-rodape">NTB-BR · <a href="#creditos">Créditos</a></p>
+</div>
+
+<div id="vNotas" hidden>
+<p class="bb-trilha"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Livros</a></p>
+<h2 class="bb-livro-tit">Minhas anotações</h2>
+<p class="bb-dica" id="notasVazio"></p>
+<div id="notasTodas"></div>
 </div>
 
 <div id="vCred" hidden>
@@ -96,13 +105,13 @@
   var AT = INDICE.slice(0, 39), NT = INDICE.slice(39);
   var $ = function (id) { return document.getElementById(id); };
   var POS = 'ieim_biblia_pos', cache = {}, seq = 0;
-  var VIEWS = ['vLivros', 'vCaps', 'vLer', 'vCred'];
+  var VIEWS = ['vLivros', 'vCaps', 'vLer', 'vCred', 'vNotas'];
 
   function lerPos() { try { return localStorage.getItem(POS) || ''; } catch (e) { return ''; } }
   function gravarPos(v) { try { localStorage.setItem(POS, v); } catch (e) {} }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function achar(cod) { for (var i = 0; i < INDICE.length; i++) if (INDICE[i][0] === cod) return i; return -1; }
-  function mostrar(id) { VIEWS.forEach(function (v) { $(v).hidden = v !== id; }); $('busca').hidden = id === 'vLer' || id === 'vCred'; window.scrollTo(0, 0); }
+  function mostrar(id) { VIEWS.forEach(function (v) { $(v).hidden = v !== id; }); $('busca').hidden = id === 'vLer' || id === 'vCred' || id === 'vNotas'; window.scrollTo(0, 0); }
 
   function carregar(cod) {
     if (!cache[cod]) {
@@ -157,6 +166,95 @@
   }
   function redesenhar() {
     if (atual.t === 'livros') pintarLivros(); else if (atual.t === 'caps') pintarCaps(atual.i); else if (atual.t === 'ler') pintarBotao();
+  }
+
+  /* ── Anotações pessoais ── */
+  var notasCap = [], editor = null;
+  function nomeLivro(cod) { return INDICE[achar(cod)][1]; }
+  function refNota(n) { return nomeLivro(n.livro) + ' ' + n.capitulo + (n.versiculo ? ':' + n.versiculo : ''); }
+  function notaDe(v) { for (var k = 0; k < notasCap.length; k++) if (notasCap[k].versiculo === v) return notasCap[k]; return null; }
+  function fecharEditor() { if (editor) { editor.remove(); editor = null; } }
+  function pintarNotas() {
+    var vs = document.querySelectorAll('#texto .bb-vs');
+    for (var k = 0; k < vs.length; k++) vs[k].classList.toggle('bb-tn', !!notaDe(+vs[k].dataset.v));
+    var ul = $('notasLista'); ul.textContent = '';
+    notasCap.slice().sort(function (a, b) { return a.versiculo - b.versiculo; }).forEach(function (n) {
+      var li = el('div', 'bb-nota');
+      li.appendChild(el('b', '', n.versiculo ? 'Versículo ' + n.versiculo : 'Capítulo todo'));
+      li.appendChild(el('p', 'bb-nota-txt', n.texto));
+      var ed = el('button', 'al-botao pequeno claro', 'Editar'); ed.type = 'button';
+      ed.addEventListener('click', function () { abrirEditor(n.versiculo); });
+      li.appendChild(ed); ul.appendChild(li);
+    });
+  }
+  function abrirEditor(v) {
+    fecharEditor();
+    var i = atual.i, c = atual.c, cod = INDICE[i][0], n = notaDe(v), box = el('div', 'bb-editor');
+    box.appendChild(el('b', '', 'Anotação · ' + INDICE[i][1] + ' ' + c + (v ? ':' + v : ' (capítulo todo)')));
+    var ta = document.createElement('textarea'); ta.maxLength = 1000; ta.rows = 4; ta.value = n ? n.texto : ''; ta.setAttribute('aria-label', 'Escreva a sua anotação'); box.appendChild(ta);
+    var erro = el('p', 'bb-erro', ''), bt = el('div', 'bb-botoes');
+    var ok = el('button', 'al-botao pequeno', 'Salvar'), nao = el('button', 'al-botao pequeno claro', 'Cancelar'); ok.type = 'button'; nao.type = 'button';
+    nao.addEventListener('click', fecharEditor);
+    ok.addEventListener('click', function () {
+      var txt = ta.value.trim(); if (!txt) { erro.textContent = 'Escreva a anotação.'; return; }
+      ok.disabled = true; ok.textContent = 'Salvando...';
+      AL.chamar('anotar', { livro: cod, capitulo: c, versiculo: v, texto: txt }).then(function (r) {
+        if (atual.t !== 'ler' || atual.i !== i || atual.c !== c) return;
+        var ex = notaDe(v); if (ex) ex.texto = txt; else notasCap.push({ id: r.id, livro: cod, capitulo: c, versiculo: v, texto: txt });
+        fecharEditor(); pintarNotas();
+      }).catch(function (e) { ok.disabled = false; ok.textContent = 'Salvar'; erro.textContent = (e && e.mensagem) || 'Não foi possível salvar. Tente de novo.'; });
+    });
+    bt.appendChild(ok);
+    if (n) {
+      var ap = el('button', 'al-botao pequeno perigo', 'Apagar'); ap.type = 'button';
+      ap.addEventListener('click', function () {
+        confirmar(bt, 'Apagar esta anotação? Não dá para desfazer.', 'Apagar', function () {
+          AL.chamar('anotacaoApagar', { id: n.id }).then(function () {
+            if (atual.t !== 'ler' || atual.i !== i || atual.c !== c) return;
+            notasCap = notasCap.filter(function (x) { return x.id !== n.id; }); fecharEditor(); pintarNotas();
+          }).catch(function (e) { erro.textContent = (e && e.mensagem) || 'Não foi possível apagar.'; });
+        });
+      });
+      bt.appendChild(ap);
+    }
+    bt.appendChild(nao); box.appendChild(bt); box.appendChild(erro);
+    if (v) {
+      var sp = document.querySelector('#texto .bb-vs[data-v="' + v + '"]'), b = sp;
+      while (b && b.parentNode !== $('texto')) b = b.parentNode;
+      if (b) b.parentNode.insertBefore(box, b.nextSibling); else $('notasBox').insertBefore(box, $('notasLista'));
+    } else $('notasBox').insertBefore(box, $('notasLista'));
+    editor = box; ta.focus();
+  }
+  function carregarNotas(cod, c, i) {
+    notasCap = []; fecharEditor(); pintarNotas();
+    AL.chamar('anotacoes', { livro: cod, capitulo: c }).then(function (r) {
+      if (atual.t !== 'ler' || atual.i !== i || atual.c !== c) return;
+      notasCap = r.notas || []; pintarNotas();
+    }).catch(function () {});
+  }
+  var todasNotas = [];
+  function viewNotas() {
+    atual = { t: 'notas' }; fecharEditor(); mostrar('vNotas');
+    $('notasVazio').textContent = 'Carregando...'; $('notasTodas').textContent = '';
+    AL.chamar('anotacoes').then(function (r) { todasNotas = r.notas || []; pintarTodas(); })
+      .catch(function (e) { $('notasVazio').textContent = (e && e.mensagem) || 'Não foi possível carregar as anotações.'; });
+  }
+  function pintarTodas() {
+    var no = $('notasTodas'); no.textContent = '';
+    $('notasVazio').textContent = todasNotas.length ? '' : 'Você ainda não tem anotações. Ao ler, toque no número de um versículo para anotar.';
+    todasNotas.forEach(function (n) {
+      var li = el('div', 'bb-nota'), a = el('a', 'bb-nota-ref', refNota(n));
+      a.href = '#' + n.livro + '/' + n.capitulo + (n.versiculo ? '/' + n.versiculo : '');
+      li.appendChild(a); li.appendChild(el('span', 'bb-nota-data', n.quando)); li.appendChild(el('p', 'bb-nota-txt', n.texto));
+      var ap = el('button', 'al-botao pequeno claro', 'Apagar'); ap.type = 'button';
+      ap.addEventListener('click', function () {
+        confirmar(ap, 'Apagar esta anotação? Não dá para desfazer.', 'Apagar', function () {
+          AL.chamar('anotacaoApagar', { id: n.id }).then(function () { todasNotas = todasNotas.filter(function (x) { return x.id !== n.id; }); pintarTodas(); })
+            .catch(function (e) { AL.mostrar($('aviso'), 'erro', (e && e.mensagem) || 'Não foi possível apagar.'); });
+        });
+      });
+      li.appendChild(ap); no.appendChild(li);
+    });
   }
 
   function grade(lista, no) {
@@ -271,7 +369,7 @@
       });
     });
     var corpo = $('texto'); corpo.textContent = ''; corpo.appendChild(el('p', 'bb-carregando', 'Carregando...'));
-    $('lerNav').hidden = true; $('lidoBox').hidden = true;
+    $('lerNav').hidden = true; $('lidoBox').hidden = true; $('notasBox').hidden = true; fecharEditor();
     atual = { t: 'ler', i: i, c: c };
     mostrar('vLer');
     carregar(l[0]).then(function (livro) {
@@ -280,7 +378,7 @@
       corpo.textContent = '';
       if (!cap) { corpo.appendChild(el('p', 'bb-carregando', 'Capítulo não encontrado.')); return; }
       corpo.appendChild(montar(cap));
-      $('lerNav').hidden = false; $('lidoBox').hidden = false; pintarBotao();
+      $('lerNav').hidden = false; $('lidoBox').hidden = false; $('notasBox').hidden = false; pintarBotao(); carregarNotas(l[0], c, i);
       gravarPos(l[0] + '/' + c);
       if (verso) irAoVersiculo(corpo, verso);
       if (prox) carregar(prox[0]).catch(function () {});
@@ -293,7 +391,8 @@
   function rota() {
     var h = decodeURIComponent(location.hash.replace(/^#/, '')), p = h.split('/');
     limparBusca();
-    if (h === 'creditos') { mostrar('vCred'); return; }
+    if (h === 'creditos') { atual = { t: 'cred' }; mostrar('vCred'); return; }
+    if (h === 'anotacoes') { viewNotas(); return; }
     var i = achar(p[0]);
     if (i < 0) { viewLivros(); return; }
     var c = parseInt(p[1], 10);
@@ -369,6 +468,11 @@
   $('sug').addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('a')) setTimeout(limparBusca, 0); });
 
   window.addEventListener('hashchange', rota);
+  $('texto').addEventListener('click', function (ev) {
+    var n = ev.target.closest && ev.target.closest('.bb-vn'); if (!n) return;
+    var sp = n.closest('.bb-vs'); if (sp) abrirEditor(+sp.dataset.v);
+  });
+  $('btnNotaCap').addEventListener('click', function () { abrirEditor(0); });
   $('btnLido').addEventListener('click', function () { alternarCapitulo(atual.i, atual.c); });
   $('btnLivroTodo').addEventListener('click', function () { var i = atual.i; confirmar($('capsAcoes'), 'Marcar todos os ' + INDICE[i][2] + ' capítulos de ' + INDICE[i][1] + ' como lidos?', 'Marcar tudo', function () { marcarLivro(i); }); });
   $('btnLivroLimpar').addEventListener('click', function () { var i = atual.i; confirmar($('capsAcoes'), 'Limpar a marcação de leitura de ' + INDICE[i][1] + '? Os capítulos voltam a aparecer como não lidos.', 'Limpar leitura', function () { limparLivro(i); }); });
