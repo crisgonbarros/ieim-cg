@@ -197,7 +197,7 @@
     nao.addEventListener('click', fecharEditor);
     ok.addEventListener('click', function () {
       var txt = ta.value.trim(); if (!txt) { erro.textContent = 'Escreva a anotação.'; return; }
-      ok.disabled = true; ok.textContent = 'Salvando...';
+      AL.ocupado(ok, true, 'Salvando');
       AL.chamar('anotar', { livro: cod, capitulo: c, versiculo: v, texto: txt }).then(function (r) {
         if (atual.t !== 'ler' || atual.i !== i || atual.c !== c) return;
         var ex = notaDe(v); if (ex) ex.texto = txt; else notasCap.push({ id: r.id, livro: cod, capitulo: c, versiculo: v, texto: txt });
@@ -234,7 +234,7 @@
   var todasNotas = [];
   function viewNotas() {
     atual = { t: 'notas' }; fecharEditor(); mostrar('vNotas');
-    $('notasVazio').textContent = 'Carregando...'; $('notasTodas').textContent = '';
+    AL.carregando($('notasVazio'), 'Carregando'); $('notasTodas').textContent = '';
     AL.chamar('anotacoes').then(function (r) { todasNotas = r.notas || []; pintarTodas(); })
       .catch(function (e) { $('notasVazio').textContent = (e && e.mensagem) || 'Não foi possível carregar as anotações.'; });
   }
@@ -367,7 +367,7 @@
         else a.hidden = true;
       });
     });
-    var corpo = $('texto'); corpo.textContent = ''; corpo.appendChild(el('p', 'bb-carregando', 'Carregando...'));
+    var corpo = $('texto'); corpo.textContent = ''; var pc = el('p', 'bb-carregando', ''); pc.appendChild(AL.espera('Carregando')); corpo.appendChild(pc);
     $('lerNav').hidden = true; $('lidoBox').hidden = true; $('notasBox').hidden = true; fecharEditor();
     atual = { t: 'ler', i: i, c: c };
     mostrar('vLer');

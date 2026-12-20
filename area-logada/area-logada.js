@@ -80,9 +80,66 @@
 
     mostrar: function (no, tipo, msg) { no.className = 'al-aviso ' + tipo; no.textContent = msg; no.hidden = false; },
     esconder: function (no) { no.hidden = true; no.textContent = ''; },
+    /* Indicador de espera: ícone girando + texto + três pontinhos que aparecem um a um. */
+    espera: function (texto) {
+      var t = String(texto || 'Carregando').replace(/[.…\s]+$/, ''), e = document.createElement('span');
+      e.className = 'al-esp'; e.setAttribute('role', 'status');
+      e.innerHTML = '<svg class="al-giro" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3.5V8h-4.5"/></svg>';
+      var x = document.createElement('span'); x.textContent = t; e.appendChild(x);
+      var p = document.createElement('i'); p.className = 'al-pts'; p.setAttribute('aria-hidden', 'true'); p.innerHTML = '<b>.</b><b>.</b><b>.</b>'; e.appendChild(p);
+      return e;
+    },
+    carregando: function (no, texto) { while (no.firstChild) no.removeChild(no.firstChild); no.appendChild(AL.espera(texto || 'Carregando')); },
     ocupado: function (btn, sim, textoOcupado) {
-      if (sim) { btn.dataset.txt = btn.textContent; btn.textContent = textoOcupado || 'Aguarde...'; btn.disabled = true; }
+      if (sim) { btn.dataset.txt = btn.textContent; AL.carregando(btn, textoOcupado || 'Aguarde'); btn.disabled = true; }
       else { btn.textContent = btn.dataset.txt || btn.textContent; btn.disabled = false; }
+    },
+
+    /* Instalar o app: botão do navegador (computador e Android) ou passo a passo (iPhone e iPad). */
+    instalar: function (btn) {
+      var ev = null, ua = navigator.userAgent || '';
+      var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|Chrome|Android/.test(ua);
+      var mac = /Macintosh/.test(ua) && !ios, android = /Android/.test(ua), firefox = /Firefox|FxiOS/.test(ua);
+      function jaInstalado() { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
+      if (jaInstalado()) { btn.hidden = true; return; }
+      btn.hidden = false;
+      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ev = e; });
+      window.addEventListener('appinstalled', function () { ev = null; btn.hidden = true; fechar(); });
+      var cx = null;
+      function fechar() { if (cx) { cx.remove(); cx = null; document.removeEventListener('keydown', tecla); btn.focus(); } }
+      function tecla(e) { if (e.key === 'Escape') fechar(); }
+      function passos(lista) { var ol = AL.el('ol', { classe: 'al-inst-lista' }); lista.forEach(function (t) { ol.appendChild(AL.el('li', { texto: t })); }); return ol; }
+      function abrir() {
+        fechar();
+        var corpo = AL.el('div', { classe: 'al-inst-corpo' }), titulo = 'Instalar o App IEIM';
+        if (ev) {
+          corpo.appendChild(AL.el('p', { texto: 'Instale o app para abri-lo direto, em janela própria, sem procurar o site. Ele fica com um ícone ' + (android ? 'na tela inicial.' : 'na área de trabalho.') }));
+          var go = AL.el('button', { classe: 'al-botao', texto: 'Instalar agora' }); go.type = 'button';
+          go.addEventListener('click', function () { var e = ev; ev = null; go.disabled = true; e.prompt(); e.userChoice.then(function (r) { if (r.outcome === 'accepted') { btn.hidden = true; } fechar(); }).catch(fechar); });
+          corpo.appendChild(go);
+        } else if (ios) {
+          corpo.appendChild(AL.el('p', { texto: 'No iPhone e no iPad a instalação é feita pelo Safari, em 3 passos:' }));
+          corpo.appendChild(passos(['Toque no botão Compartilhar (o quadrado com uma seta para cima), na barra do Safari.', 'Role a lista e toque em "Adicionar à Tela de Início".', 'Confirme o nome "App IEIM" e toque em "Adicionar".']));
+          if (!safari) corpo.appendChild(AL.el('p', { classe: 'al-inst-nota', texto: 'Se o botão Compartilhar não mostrar essa opção, abra este endereço no Safari e repita os passos.' }));
+          corpo.appendChild(AL.el('p', { classe: 'al-inst-nota', texto: 'Depois é só abrir pelo ícone novo na tela inicial. Na primeira vez, pode pedir o e-mail e a senha de novo.' }));
+        } else if (mac && safari) {
+          corpo.appendChild(passos(['No menu do Safari, clique em Arquivo.', 'Clique em "Adicionar ao Dock".', 'Confirme o nome "App IEIM".']));
+        } else if (firefox) {
+          corpo.appendChild(AL.el('p', { texto: 'O Firefox não instala aplicativos pelo computador. Para instalar, abra esta página no Chrome ou no Edge (no Android, o Firefox oferece "Instalar" no menu de três pontos).' }));
+        } else {
+          corpo.appendChild(AL.el('p', { texto: 'Se o seu navegador permitir, a instalação fica no menu:' }));
+          corpo.appendChild(passos(android ? ['Toque nos três pontinhos do navegador.', 'Toque em "Instalar app" ou "Adicionar à tela inicial".', 'Confirme.'] : ['Clique nos três pontinhos do navegador (canto superior direito), ou no ícone de instalação na barra de endereço.', 'Clique em "Instalar App IEIM" (no Chrome pode estar em "Transmitir, salvar e compartilhar").', 'Confirme.']));
+        }
+        var x = AL.el('button', { classe: 'al-inst-x', texto: '×' }); x.type = 'button'; x.setAttribute('aria-label', 'Fechar');
+        x.addEventListener('click', fechar);
+        var cart = AL.el('div', { classe: 'al-inst' }, [x, AL.el('h2', { texto: titulo }), corpo]);
+        cart.setAttribute('role', 'dialog'); cart.setAttribute('aria-modal', 'true'); cart.setAttribute('aria-label', titulo);
+        cx = AL.el('div', { classe: 'al-inst-fundo' }, [cart]);
+        cx.addEventListener('click', function (e) { if (e.target === cx) fechar(); });
+        document.body.appendChild(cx); document.addEventListener('keydown', tecla); x.focus();
+      }
+      btn.addEventListener('click', abrir);
     },
 
     primeiroNome: function (n) { return String(n || '').trim().split(' ')[0]; },

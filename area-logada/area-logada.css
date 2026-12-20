@@ -339,3 +339,32 @@ a.al-bloco:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.45)}
 .bb-editor textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0 10px;font:inherit;font-size:16px;line-height:1.45;padding:10px 12px;border:1.5px solid rgba(255,255,255,.28);border-radius:12px;background:rgba(255,255,255,.09);color:#fff;resize:vertical;color-scheme:dark}
 .bb-erro{margin:8px 0 0;font-size:14px;color:#ff9d96}
 .bb-erro:empty{display:none}
+
+/* Indicador de espera: ícone girando, texto e três pontinhos que aparecem um a um */
+.al-esp{display:inline-flex;align-items:center;gap:.5em;vertical-align:middle}
+.al-giro{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;color:#9fb4ff;animation:al-gira .9s linear infinite}
+.al-pts{font-style:normal;display:inline-flex;margin-left:-.35em}
+.al-pts b{font-weight:inherit;opacity:0}
+.al-pts b:nth-child(1){animation:al-p1 1.4s steps(1,end) infinite}
+.al-pts b:nth-child(2){animation:al-p2 1.4s steps(1,end) infinite}
+.al-pts b:nth-child(3){animation:al-p3 1.4s steps(1,end) infinite}
+@keyframes al-gira{to{transform:rotate(360deg)}}
+@keyframes al-p1{0%{opacity:0}25%,100%{opacity:1}}
+@keyframes al-p2{0%,49%{opacity:0}50%,100%{opacity:1}}
+@keyframes al-p3{0%,74%{opacity:0}75%,100%{opacity:1}}
+button .al-giro,.al-botao .al-giro{color:currentColor}
+@media (prefers-reduced-motion:reduce){.al-giro,.al-pts b{animation:none}.al-pts b{opacity:1}}
+
+/* Instalar o app */
+.al-instalar{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:.92rem;font-weight:600;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.al-instalar:hover{background:rgba(255,255,255,.16)}
+.al-instalar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.al-instalar[hidden]{display:none}
+.al-inst-fundo{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.al-inst{position:relative;width:100%;max-width:420px;max-height:90vh;overflow:auto;padding:26px 24px 24px;border-radius:24px;border:1px solid rgba(255,255,255,.22);background:rgba(24,24,32,.92);color:#fff;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.al-inst h2{margin:0 36px 12px 0;font-size:1.25rem}
+.al-inst p{margin:0 0 12px;line-height:1.5;color:rgba(255,255,255,.85)}
+.al-inst .al-inst-nota{font-size:.9rem;color:rgba(255,255,255,.6)}
+.al-inst .al-inst-lista{margin:0 0 12px;padding-left:22px;line-height:1.5;color:rgba(255,255,255,.9)}
+.al-inst .al-inst-lista li{margin-bottom:8px}
+.al-inst-x{position:absolute;top:12px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:1.5rem;line-height:1;cursor:pointer}

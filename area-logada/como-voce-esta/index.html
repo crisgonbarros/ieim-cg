@@ -48,7 +48,7 @@
 <button class="al-botao cheio" id="enviar" type="submit">Enviar</button>
 </form>
 </div>
-<div id="painelRecebidos" hidden><ul class="al-lista" id="lista"><li class="al-vazio">Carregando...</li></ul></div>
+<div id="painelRecebidos" hidden><ul class="al-lista" id="lista"><li class="al-vazio"><span class='al-esp' role='status'><svg class='al-giro' viewBox='0 0 24 24' aria-hidden='true'><path d='M21 12a9 9 0 1 1-3-6.7'/><path d='M21 3.5V8h-4.5'/></svg><span>Carregando</span><i class='al-pts' aria-hidden='true'><b>.</b><b>.</b><b>.</b></i></span></li></ul></div>
 </section>
 </main>
 <footer class="al-rodape">
@@ -73,7 +73,7 @@
   $('form').addEventListener('submit', function (ev) {
     ev.preventDefault(); AL.esconder($('aviso'));
     if (!escolha) { AL.mostrar($('aviso'), 'erro', 'Escolha como você está se sentindo.'); return; }
-    $('enviar').disabled = true; $('enviar').textContent = 'Enviando...';
+    AL.ocupado($('enviar'), true, 'Enviando');
     AL.chamar('sentimento', { opcao: escolha, texto: $('texto').value.trim(), anonimo: $('anonimo').checked }).then(function () {
       escolha = ''; $('texto').value = ''; $('anonimo').checked = false;
       Array.prototype.forEach.call($('opcoes').children, function (x) { x.setAttribute('aria-checked', 'false'); });
