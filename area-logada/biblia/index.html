@@ -48,19 +48,23 @@
 <div class="bb-grade" id="gAT"></div>
 <h2 class="bb-grupo">Novo Testamento</h2>
 <div class="bb-grade" id="gNT"></div>
+<div id="progTotal" class="bb-total" hidden><p id="progTxt"></p><button type="button" class="al-botao pequeno claro" id="btnTudo">Recomeçar a leitura da Bíblia toda</button></div>
 <p class="bb-rodape"><a href="#creditos">Créditos e licença do texto</a></p>
 </div>
 
 <div id="vCaps" hidden>
 <p class="bb-trilha"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Livros</a></p>
 <h2 class="bb-livro-tit" id="capsTit"></h2>
+<p class="bb-progl" id="capsProg"></p>
 <div class="bb-grade caps" id="gCaps"></div>
+<div class="bb-botoes" id="capsAcoes"><button type="button" class="al-botao pequeno claro" id="btnLivroTodo">Marcar o livro todo como lido</button><button type="button" class="al-botao pequeno claro" id="btnLivroLimpar" hidden>Limpar leitura deste livro</button></div>
 </div>
 
 <div id="vLer" hidden>
 <p class="bb-trilha"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Livros</a><span class="bb-sep" aria-hidden="true">·</span><a id="lerLivro" href="#"></a></p>
 <div class="bb-cab"><h2 class="bb-livro-tit" id="lerTit"></h2><div class="bb-setas" id="lerNav" hidden><a class="bb-seta" id="bAnt_top" href="#" hidden><span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>Anterior</a><a class="bb-seta" id="bProx_top" href="#" hidden>Próximo<span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></span></a></div></div>
 <article class="bb-texto" id="texto" lang="pt-BR"></article>
+<div class="bb-lido" id="lidoBox" hidden><button type="button" class="al-botao" id="btnLido">Marcar capítulo como lido</button></div>
 <div class="bb-setas base"><a class="bb-seta" id="bAnt_base" href="#" hidden><span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>Anterior</a><a class="bb-seta" id="bProx_base" href="#" hidden>Próximo<span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></span></a></div>
 <p class="bb-trilha base"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Livros</a><span class="bb-sep" aria-hidden="true">·</span><a id="lerLivro2" href="#"></a></p>
 <p class="bb-rodape">NTB-BR · <a href="#creditos">Créditos</a></p>
@@ -109,11 +113,79 @@
     return cache[cod];
   }
 
+  /* ── Leitura marcada (guardada no servidor; cópia no aparelho só para aparecer na hora) ── */
+  var USER = '', lidos = {}, LS = 'ieim_biblia_lidos', atual = { t: 'livros' };
+  function lerLocal() { try { var d = JSON.parse(localStorage.getItem(LS) || 'null'); if (d && d.u) { USER = d.u; lidos = d.l || {}; } } catch (e) {} }
+  function salvarLocal() { try { localStorage.setItem(LS, JSON.stringify({ u: USER, l: lidos })); } catch (e) {} }
+  function qtd(cod) { return (lidos[cod] || []).length; }
+  function totalLidos() { var t = 0; INDICE.forEach(function (l) { t += qtd(l[0]); }); return t; }
+  function ehLido(cod, n) { return (lidos[cod] || []).indexOf(n) !== -1; }
+  function pontos(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function aplicar(cod, lista) { if (lista && lista.length) lidos[cod] = lista; else delete lidos[cod]; salvarLocal(); }
+  function falhou(e, antes) { lidos = antes; salvarLocal(); redesenhar(); AL.mostrar($('aviso'), 'erro', (e && e.mensagem) || 'Não foi possível salvar. Tente de novo.'); }
+  function copia() { return JSON.parse(JSON.stringify(lidos)); }
+  function todos(l) { var r = []; for (var i = 1; i <= l[2]; i++) r.push(i); return r; }
+
+  function alternarCapitulo(i, c) {
+    var cod = INDICE[i][0], antes = copia(), l = (lidos[cod] || []).slice(), ja = l.indexOf(c) !== -1;
+    if (ja) l.splice(l.indexOf(c), 1); else l.push(c);
+    l.sort(function (a, b) { return a - b; }); aplicar(cod, l); redesenhar(); AL.esconder($('aviso'));
+    AL.chamar(ja ? 'lerDesmarcar' : 'lerMarcar', { escopo: 'capitulo', livro: cod, capitulo: c }).catch(function (e) { falhou(e, antes); });
+  }
+  function marcarLivro(i) {
+    var cod = INDICE[i][0], antes = copia(); aplicar(cod, todos(INDICE[i])); redesenhar();
+    AL.chamar('lerMarcar', { escopo: 'livro', livro: cod }).catch(function (e) { falhou(e, antes); });
+  }
+  function limparLivro(i) {
+    var cod = INDICE[i][0], antes = copia(); aplicar(cod, []); redesenhar();
+    AL.chamar('lerDesmarcar', { escopo: 'livro', livro: cod, confirmar: true }).catch(function (e) { falhou(e, antes); });
+  }
+  function limparTudo() {
+    var antes = copia(); lidos = {}; salvarLocal(); redesenhar();
+    AL.chamar('lerDesmarcar', { escopo: 'tudo', confirmar: true }).catch(function (e) { falhou(e, antes); });
+  }
+  /* Pergunta de confirmação no próprio lugar (sem janela do navegador). */
+  function confirmar(ancora, texto, rotulo, fazer) {
+    var velho = document.querySelector('.bb-conf'); if (velho) velho.remove();
+    var cx = el('div', 'bb-conf'); cx.appendChild(el('p', '', texto));
+    var ok = el('button', 'al-botao pequeno perigo', rotulo), nao = el('button', 'al-botao pequeno claro', 'Cancelar');
+    ok.type = 'button'; nao.type = 'button';
+    ok.addEventListener('click', function () { cx.remove(); fazer(); });
+    nao.addEventListener('click', function () { cx.remove(); });
+    var b = el('div', 'bb-botoes'); b.appendChild(ok); b.appendChild(nao); cx.appendChild(b);
+    ancora.parentNode.insertBefore(cx, ancora.nextSibling);
+  }
+  function redesenhar() {
+    if (atual.t === 'livros') pintarLivros(); else if (atual.t === 'caps') pintarCaps(atual.i); else if (atual.t === 'ler') pintarBotao();
+  }
+
   function grade(lista, no) {
     no.textContent = '';
     lista.forEach(function (l) {
-      var a = el('a', 'bb-livro', l[1]); a.href = '#' + l[0]; no.appendChild(a);
+      var a = el('a', 'bb-livro', l[1]); a.href = '#' + l[0]; a.dataset.cod = l[0]; no.appendChild(a);
     });
+  }
+  function pintarLivros() {
+    var as = document.querySelectorAll('#vLivros .bb-livro');
+    for (var k = 0; k < as.length; k++) {
+      var a = as[k], i = achar(a.dataset.cod), n = qtd(a.dataset.cod), tot = INDICE[i][2], sp = a.querySelector('.bb-prog');
+      if (sp) sp.remove();
+      a.classList.toggle('lido', n === tot);
+      if (n > 0) { sp = el('span', 'bb-prog', n === tot ? '✓' : n + '/' + tot); sp.title = n === tot ? 'Livro lido' : n + ' de ' + tot + ' capítulos lidos'; a.appendChild(sp); }
+    }
+    var t = totalLidos(); $('progTotal').hidden = t === 0;
+    $('progTxt').textContent = 'Você já leu ' + pontos(t) + ' de 1.189 capítulos da Bíblia.';
+  }
+  function pintarCaps(i) {
+    var l = INDICE[i], g = $('gCaps'), as = g.querySelectorAll('.bb-cap');
+    for (var k = 0; k < as.length; k++) as[k].classList.toggle('lido', ehLido(l[0], k + 1));
+    var n = qtd(l[0]); $('capsProg').textContent = n ? (n === l[2] ? 'Livro lido por inteiro.' : n + ' de ' + l[2] + ' capítulos lidos.') : '';
+    $('btnLivroTodo').hidden = n === l[2]; $('btnLivroLimpar').hidden = n === 0;
+  }
+  function pintarBotao() {
+    var l = INDICE[atual.i], ja = ehLido(l[0], atual.c), b = $('btnLido');
+    b.textContent = ja ? '✓ Capítulo lido · Desmarcar' : 'Marcar capítulo como lido';
+    b.className = 'al-botao ' + (ja ? 'claro' : '');
   }
 
   function viewLivros() {
@@ -122,6 +194,7 @@
     if (i >= 0 && +p[1] >= 1 && +p[1] <= INDICE[i][2]) {
       c.hidden = false; c.href = '#' + p[0] + '/' + p[1]; $('contTxt').textContent = INDICE[i][1] + ' ' + p[1];
     } else c.hidden = true;
+    atual = { t: 'livros' }; pintarLivros();
     mostrar('vLivros');
   }
 
@@ -129,6 +202,7 @@
     var l = INDICE[i]; $('capsTit').textContent = l[1];
     var g = $('gCaps'); g.textContent = '';
     for (var n = 1; n <= l[2]; n++) { var a = el('a', 'bb-cap', String(n)); a.href = '#' + l[0] + '/' + n; g.appendChild(a); }
+    atual = { t: 'caps', i: i }; pintarCaps(i);
     mostrar('vCaps');
   }
 
@@ -197,7 +271,8 @@
       });
     });
     var corpo = $('texto'); corpo.textContent = ''; corpo.appendChild(el('p', 'bb-carregando', 'Carregando...'));
-    $('lerNav').hidden = true;
+    $('lerNav').hidden = true; $('lidoBox').hidden = true;
+    atual = { t: 'ler', i: i, c: c };
     mostrar('vLer');
     carregar(l[0]).then(function (livro) {
       if (minha !== seq) return;
@@ -205,7 +280,7 @@
       corpo.textContent = '';
       if (!cap) { corpo.appendChild(el('p', 'bb-carregando', 'Capítulo não encontrado.')); return; }
       corpo.appendChild(montar(cap));
-      $('lerNav').hidden = false;
+      $('lerNav').hidden = false; $('lidoBox').hidden = false; pintarBotao();
       gravarPos(l[0] + '/' + c);
       if (verso) irAoVersiculo(corpo, verso);
       if (prox) carregar(prox[0]).catch(function () {});
@@ -294,8 +369,17 @@
   $('sug').addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('a')) setTimeout(limparBusca, 0); });
 
   window.addEventListener('hashchange', rota);
+  $('btnLido').addEventListener('click', function () { alternarCapitulo(atual.i, atual.c); });
+  $('btnLivroTodo').addEventListener('click', function () { var i = atual.i; confirmar($('capsAcoes'), 'Marcar todos os ' + INDICE[i][2] + ' capítulos de ' + INDICE[i][1] + ' como lidos?', 'Marcar tudo', function () { marcarLivro(i); }); });
+  $('btnLivroLimpar').addEventListener('click', function () { var i = atual.i; confirmar($('capsAcoes'), 'Limpar a marcação de leitura de ' + INDICE[i][1] + '? Os capítulos voltam a aparecer como não lidos.', 'Limpar leitura', function () { limparLivro(i); }); });
+  $('btnTudo').addEventListener('click', function () { confirmar($('btnTudo'), 'Recomeçar a leitura da Bíblia toda? Todas as marcações de capítulos lidos serão apagadas.', 'Recomeçar', limparTudo); });
+  lerLocal();
   rota();
-  AL.exigirSessao().then(function (u) { AL.barra($('barra'), u, 'biblia'); }).catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
+  AL.exigirSessao().then(function (u) {
+    AL.barra($('barra'), u, 'biblia');
+    if (USER !== u.id) { USER = u.id; lidos = {}; salvarLocal(); redesenhar(); }
+    return AL.chamar('leituras').then(function (r) { lidos = r.lidos || {}; salvarLocal(); redesenhar(); });
+  }).catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
 })();
 
 </script>

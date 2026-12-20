@@ -304,3 +304,20 @@ a.al-bloco:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.45)}
 .al-painel[hidden]{display:none}
 .al-painel .al-campo input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid rgba(255,255,255,.28);border-radius:12px;background:rgba(255,255,255,.09);color:#fff}
 .al-painel .botoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+/* Bíblia: leitura marcada */
+.bb-livro{position:relative;flex-direction:column;gap:2px}
+.bb-livro .bb-prog{font-size:11px;font-weight:600;opacity:.75;line-height:1}
+.bb-livro.lido{border-color:rgba(120,220,150,.55);background:rgba(120,220,150,.12)}
+.bb-livro.lido .bb-prog{color:#8fe0a8;opacity:1;font-size:13px}
+.bb-cap.lido{border-color:rgba(120,220,150,.55);background:rgba(120,220,150,.16);color:#c9f5d6}
+.bb-progl{margin:6px 0 14px;font-size:14px;opacity:.8}
+.bb-progl:empty{display:none}
+#vCaps .bb-botoes{margin-top:16px}
+.bb-botoes{display:flex;flex-wrap:wrap;gap:8px}
+.bb-lido{margin:22px 0 6px;display:flex;justify-content:center}
+.bb-lido .al-botao{width:100%;max-width:420px}
+.bb-conf{margin:12px 0;padding:14px 16px;border:1px solid rgba(255,255,255,.22);border-radius:16px;background:rgba(255,255,255,.08)}
+.bb-conf p{margin:0 0 10px}
+.bb-total{margin:26px 0 6px;text-align:center}
+.bb-total p{margin:0 0 10px;font-size:14px;opacity:.85}
