@@ -413,3 +413,27 @@ input[type=checkbox]:disabled{opacity:.5;cursor:default}
 input[type=radio]{-webkit-appearance:none;-moz-appearance:none;appearance:none;flex:none;box-sizing:border-box;width:24px;height:24px;margin:0;padding:0;border:2px solid rgba(255,255,255,.7);border-radius:50%;background:rgba(255,255,255,.1);cursor:pointer;vertical-align:middle;transition:background-color .15s,border-color .15s}
 input[type=radio]:checked{background:#fff radial-gradient(circle,#111 0 38%,transparent 42%);border-color:#fff}
 input[type=radio]:focus-visible{outline:3px solid #9fb4ff;outline-offset:2px}
+
+/* Teclado aberto no celular: some a barra de baixo */
+.al-tabs{transition:transform .22s ease,opacity .22s ease}
+@media (max-width:899px){
+  .al-teclado .al-tabs{transform:translateY(140%);opacity:0;pointer-events:none;visibility:hidden;transition:transform .22s ease,opacity .22s ease,visibility 0s .22s}
+  .al-teclado .al-mais,.al-teclado .al-mais-veu{display:none}
+}
+@media (prefers-reduced-motion:reduce){.al-tabs,.al-teclado .al-tabs{transition:none}}
+
+/* ajuda da Bíblia e áreas de toque maiores */
+.bb-ajuda{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:rgba(255,255,255,.85);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.bb-ajuda:hover{background:rgba(255,255,255,.16);color:#fff}
+.bb-ajuda svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bb-linha .bb-ajuda{margin-left:auto}.bb-linha .bb-ajuda+.bb-mais{margin-left:0}
+.bb-trilha .bb-ajuda{width:44px;height:44px;margin-left:auto}
+.al-inst p b{color:#fff}
+.bb-trilha{min-height:44px}
+.bb-trilha a{min-height:44px;padding:0 8px;margin-left:-8px}
+.bb-trilha a+.bb-sep+a{margin-left:0}
+.bb-rodape a{display:inline-block;padding:14px 12px}
+.bb-vn{position:relative}
+.bb-vn::before{content:'';position:absolute;inset:-12px -9px}
+.al-acoes .al-link{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.al-tab{font-size:12.5px}

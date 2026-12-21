@@ -45,6 +45,7 @@
 <div id="vLivros">
 <div class="bb-linha">
 <a class="bb-continuar" id="continuar" href="#" hidden><span>Continuar lendo</span><b id="contTxt"></b></a>
+<button type="button" class="bb-ajuda" aria-label="Como usar a Bíblia" title="Como usar a Bíblia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8"/><path d="M12 17h.01"/></svg></button>
 <button type="button" class="bb-mais" id="btnMais" aria-expanded="false" aria-controls="menuMais" aria-label="Mais opções"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
 <div class="bb-menu" id="menuMais"><div class="bb-menu-in">
@@ -68,7 +69,7 @@
 </div>
 
 <div id="vLer" hidden>
-<p class="bb-trilha"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Livros</a><span class="bb-sep" aria-hidden="true">·</span><a id="lerLivro" href="#"></a></p>
+<p class="bb-trilha"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Livros</a><span class="bb-sep" aria-hidden="true">·</span><a id="lerLivro" href="#"></a><button type="button" class="bb-ajuda" aria-label="Como usar a Bíblia" title="Como usar a Bíblia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8"/><path d="M12 17h.01"/></svg></button></p>
 <div class="bb-cab"><h2 class="bb-livro-tit" id="lerTit"></h2><div class="bb-setas" id="lerNav" hidden><a class="bb-seta" id="bAnt_top" href="#" hidden><span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>Anterior</a><a class="bb-seta" id="bProx_top" href="#" hidden>Próximo<span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></span></a></div></div>
 <article class="bb-texto" id="texto" lang="pt-BR"></article>
 <div class="bb-notas" id="notasBox" hidden><h3>Minhas anotações deste capítulo</h3><p class="bb-dica">Toque no número de um versículo para anotar.</p><div id="notasLista"></div><button type="button" class="al-botao pequeno claro" id="btnNotaCap">Anotar o capítulo todo</button></div>
@@ -586,6 +587,22 @@
     else if (ev.key === 'Escape') { limparBusca(); $('q').focus(); }
   });
   $('sug').addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('a')) setTimeout(limparBusca, 0); });
+
+  (function () {
+    function item(t, d) { var p = AL.el('p', {}); p.appendChild(AL.el('b', { texto: t + ' ' })); p.appendChild(document.createTextNode(d)); return p; }
+    function abrirAjuda() {
+      var c = AL.el('div', { classe: 'al-inst-corpo' });
+      c.appendChild(item('Ler:', 'toque num livro e depois no capítulo. Use "Anterior" e "Próximo" para seguir a leitura.'));
+      c.appendChild(item('Buscar:', 'escreva o livro ou a passagem na busca, por exemplo "Isaías 5:7" ou "Sl 23".'));
+      c.appendChild(item('Anotar e marcar:', 'toque no número do versículo. Você pode escrever uma anotação e escolher uma cor, como um marca-texto. Para anotar o capítulo todo, use "Anotar o capítulo todo" no fim do texto.'));
+      c.appendChild(item('Marcar como lido:', 'no fim do capítulo, toque em "Marcar capítulo como lido". Assim você acompanha o que já leu.'));
+      c.appendChild(item('Botão +:', 'na lista de livros, abre "Minhas anotações" e "Planos de leitura".'));
+      c.appendChild(item('Continuar lendo:', 'volta direto ao último capítulo que você abriu neste aparelho.'));
+      c.appendChild(AL.el('p', { classe: 'al-inst-nota', texto: 'As suas anotações, cores e leituras são só suas: ninguém mais vê.' }));
+      AL.janela('Como usar a Bíblia', c);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.bb-ajuda'), function (b) { b.addEventListener('click', abrirAjuda); });
+  })();
 
   window.addEventListener('hashchange', rota);
   $('texto').addEventListener('click', function (ev) {

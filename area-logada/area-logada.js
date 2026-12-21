@@ -142,6 +142,19 @@
       btn.addEventListener('click', abrir);
     },
 
+    janela: function (titulo, corpo) {
+      var cx;
+      function fechar() { document.removeEventListener('keydown', tecla); if (cx && cx.parentNode) cx.parentNode.removeChild(cx); }
+      function tecla(e) { if (e.key === 'Escape') fechar(); }
+      var x = AL.el('button', { classe: 'al-inst-x', texto: '×' }); x.type = 'button'; x.setAttribute('aria-label', 'Fechar');
+      x.addEventListener('click', fechar);
+      var cart = AL.el('div', { classe: 'al-inst' }, [x, AL.el('h2', { texto: titulo }), corpo]);
+      cart.setAttribute('role', 'dialog'); cart.setAttribute('aria-modal', 'true'); cart.setAttribute('aria-label', titulo);
+      cx = AL.el('div', { classe: 'al-inst-fundo' }, [cart]);
+      cx.addEventListener('click', function (e) { if (e.target === cx) fechar(); });
+      document.body.appendChild(cx); document.addEventListener('keydown', tecla); x.focus();
+    },
+
     primeiroNome: function (n) { return String(n || '').trim().split(' ')[0]; },
     dataCurta: function (dia, mes) { return dia + ' de ' + MESES[mes - 1]; },
 
@@ -289,4 +302,20 @@
 
   window.AL = AL;
   AL.barraRapida();
+
+  /* Teclado do celular aberto: a barra de baixo se esconde (volta quando o teclado fecha). */
+  (function () {
+    var raiz = document.documentElement, t = null;
+    function digita(e) {
+      if (!e || e.nodeType !== 1) return false;
+      if (e.isContentEditable || e.tagName === 'TEXTAREA') return true;
+      if (e.tagName !== 'INPUT') return false;
+      return !/^(checkbox|radio|button|submit|reset|range|file|color|image|hidden)$/i.test(e.type || 'text');
+    }
+    document.addEventListener('focusin', function (e) { if (digita(e.target)) { clearTimeout(t); raiz.classList.add('al-teclado'); } });
+    document.addEventListener('focusout', function () {
+      clearTimeout(t);
+      t = setTimeout(function () { if (!digita(document.activeElement)) raiz.classList.remove('al-teclado'); }, 120);
+    });
+  })();
 })();
