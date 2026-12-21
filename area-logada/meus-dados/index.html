@@ -125,7 +125,7 @@
         });
       }).catch(function (e) { AL.ocupado(btn, false); if (e && !e.cancelado) AL.mostrar($('aviso'), 'erro', e.mensagem || 'Não foi possível salvar a foto.'); });
     });
-    b.appendChild(el('div', { classe: 'md-fotolinha' }, [circulo, el('div', {}, [btn, el('p', { classe: 'meta', texto: 'A foto aparece só para você e, bem pequena, para quem cuida dos cadastros da igreja.' })])]));
+    b.appendChild(el('div', { classe: 'md-fotolinha' }, [circulo, el('div', {}, [btn, el('p', { classe: 'meta', texto: 'Use uma foto do seu rosto, de frente e com boa luz. Pode ser da galeria ou tirada na hora (JPG, PNG ou HEIC). O app recorta em quadrado.' })])]));
     b.appendChild(inp); return b;
   }
 
