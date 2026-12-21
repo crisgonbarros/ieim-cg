@@ -43,8 +43,14 @@
 </form>
 
 <div id="vLivros">
-<a class="bb-continuar" id="lnkNotas" href="#anotacoes"><span>Minhas anotações</span><b>Abrir</b></a>
+<div class="bb-linha">
 <a class="bb-continuar" id="continuar" href="#" hidden><span>Continuar lendo</span><b id="contTxt"></b></a>
+<button type="button" class="bb-mais" id="btnMais" aria-expanded="false" aria-controls="menuMais" aria-label="Mais opções"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+<div class="bb-menu" id="menuMais"><div class="bb-menu-in">
+<a class="bb-continuar" id="lnkNotas" href="#anotacoes"><span>Minhas anotações</span><b>Abrir</b></a>
+<a class="bb-continuar" id="lnkPlanos" href="#planos"><span>Planos de leitura</span><b>Abrir</b></a>
+</div></div>
 <h2 class="bb-grupo">Antigo Testamento</h2>
 <div class="bb-grade" id="gAT"></div>
 <h2 class="bb-grupo">Novo Testamento</h2>
@@ -70,6 +76,13 @@
 <div class="bb-setas base"><a class="bb-seta" id="bAnt_base" href="#" hidden><span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>Anterior</a><a class="bb-seta" id="bProx_base" href="#" hidden>Próximo<span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></span></a></div>
 <p class="bb-trilha base"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Livros</a><span class="bb-sep" aria-hidden="true">·</span><a id="lerLivro2" href="#"></a></p>
 <p class="bb-rodape">NTB-BR · <a href="#creditos">Créditos</a></p>
+</div>
+
+<div id="vPlanos" hidden>
+<p class="bb-trilha"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Livros</a></p>
+<h2 class="bb-livro-tit">Planos de leitura</h2>
+<p class="bb-dica">Escolha um plano e vá lendo. Cada capítulo que você marcar como lido conta no plano.</p>
+<div id="planosBox"></div>
 </div>
 
 <div id="vNotas" hidden>
@@ -105,13 +118,13 @@
   var AT = INDICE.slice(0, 39), NT = INDICE.slice(39);
   var $ = function (id) { return document.getElementById(id); };
   var POS = 'ieim_biblia_pos', cache = {}, seq = 0;
-  var VIEWS = ['vLivros', 'vCaps', 'vLer', 'vCred', 'vNotas'];
+  var VIEWS = ['vLivros', 'vCaps', 'vLer', 'vCred', 'vNotas', 'vPlanos'];
 
   function lerPos() { try { return localStorage.getItem(POS) || ''; } catch (e) { return ''; } }
   function gravarPos(v) { try { localStorage.setItem(POS, v); } catch (e) {} }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function achar(cod) { for (var i = 0; i < INDICE.length; i++) if (INDICE[i][0] === cod) return i; return -1; }
-  function mostrar(id) { VIEWS.forEach(function (v) { $(v).hidden = v !== id; }); $('busca').hidden = id === 'vLer' || id === 'vCred' || id === 'vNotas'; window.scrollTo(0, 0); }
+  function mostrar(id) { VIEWS.forEach(function (v) { $(v).hidden = v !== id; }); $('busca').hidden = id === 'vLer' || id === 'vCred' || id === 'vNotas' || id === 'vPlanos'; window.scrollTo(0, 0); }
 
   function carregar(cod) {
     if (!cache[cod]) {
@@ -165,7 +178,7 @@
     ancora.parentNode.insertBefore(cx, ancora.nextSibling);
   }
   function redesenhar() {
-    if (atual.t === 'livros') pintarLivros(); else if (atual.t === 'caps') pintarCaps(atual.i); else if (atual.t === 'ler') pintarBotao();
+    if (atual.t === 'livros') pintarLivros(); else if (atual.t === 'caps') pintarCaps(atual.i); else if (atual.t === 'ler') pintarBotao(); else if (atual.t === 'planos') pintarPlanos();
   }
 
   /* ── Anotações pessoais ── */
@@ -187,10 +200,36 @@
       li.appendChild(ed); ul.appendChild(li);
     });
   }
+  function marcar(v, cor, cores, aviso) {
+    var i = atual.i, c = atual.c, antes = marcasCap[v] || 0;
+    if (cor) marcasCap[v] = cor; else delete marcasCap[v];
+    pintarMarcas(); pintarCores(cores, v); aviso.textContent = '';
+    AL.chamar('marcar', { livro: INDICE[i][0], capitulo: c, versiculo: v, cor: cor }).catch(function (e) {
+      if (atual.t !== 'ler' || atual.i !== i || atual.c !== c) return;
+      if (antes) marcasCap[v] = antes; else delete marcasCap[v];
+      pintarMarcas(); pintarCores(cores, v); aviso.textContent = (e && e.mensagem) || 'Não foi possível salvar a marca. Tente de novo.';
+    });
+  }
+  function pintarCores(cores, v) {
+    var bs = cores.querySelectorAll('.bb-cor');
+    for (var k = 0; k < bs.length; k++) bs[k].setAttribute('aria-pressed', String(marcasCap[v] === k + 1));
+    cores.querySelector('.bb-cor-tira').hidden = !marcasCap[v];
+  }
   function abrirEditor(v) {
     fecharEditor();
     var i = atual.i, c = atual.c, cod = INDICE[i][0], n = notaDe(v), box = el('div', 'bb-editor');
-    box.appendChild(el('b', '', 'Anotação · ' + INDICE[i][1] + ' ' + c + (v ? ':' + v : ' (capítulo todo)')));
+    box.appendChild(el('b', '', (v ? 'Versículo ' : 'Anotação · ') + INDICE[i][1] + ' ' + c + (v ? ':' + v : ' (capítulo todo)')));
+    if (v) {
+      var cores = el('div', 'bb-cores'); cores.setAttribute('role', 'group'); cores.setAttribute('aria-label', 'Marca-texto');
+      CORES.forEach(function (x) {
+        var b = el('button', 'bb-cor c' + x[0]); b.type = 'button'; b.setAttribute('aria-label', 'Marcar de ' + x[1].toLowerCase()); b.setAttribute('aria-pressed', String(marcasCap[v] === x[0]));
+        b.addEventListener('click', function () { marcar(v, marcasCap[v] === x[0] ? 0 : x[0], cores, aviso); });
+        cores.appendChild(b);
+      });
+      var tira = el('button', 'bb-cor-tira', 'Tirar marca'); tira.type = 'button'; tira.hidden = !marcasCap[v]; tira.addEventListener('click', function () { marcar(v, 0, cores, aviso); });
+      cores.appendChild(tira); box.appendChild(cores);
+      var aviso = el('p', 'bb-erro', ''); box.appendChild(aviso);
+    }
     var ta = document.createElement('textarea'); ta.maxLength = 1000; ta.rows = 4; ta.value = n ? n.texto : ''; ta.setAttribute('aria-label', 'Escreva a sua anotação'); box.appendChild(ta);
     var erro = el('p', 'bb-erro', ''), bt = el('div', 'bb-botoes');
     var ok = el('button', 'al-botao pequeno', 'Salvar'), nao = el('button', 'al-botao pequeno claro', 'Cancelar'); ok.type = 'button'; nao.type = 'button';
@@ -230,7 +269,88 @@
       if (atual.t !== 'ler' || atual.i !== i || atual.c !== c) return;
       notasCap = r.notas || []; pintarNotas();
     }).catch(function () {});
+    marcasCap = {}; pintarMarcas();
+    AL.chamar('marcacoes', { livro: cod, capitulo: c }).then(function (r) {
+      if (atual.t !== 'ler' || atual.i !== i || atual.c !== c) return;
+      marcasCap = r.marcas || {}; pintarMarcas();
+    }).catch(function () {});
   }
+
+  /* ── Marca-texto: 4 cores por versículo, guardadas por usuário ── */
+  var marcasCap = {}, CORES = [[1, 'Amarelo'], [2, 'Verde'], [3, 'Azul'], [4, 'Rosa']];
+  function pintarMarcas() {
+    var todos = document.querySelectorAll('#texto .bb-vs');
+    for (var k = 0; k < todos.length; k++) {
+      var e = todos[k], v = e.getAttribute('data-v');
+      e.classList.remove('mk1', 'mk2', 'mk3', 'mk4');
+      if (marcasCap[v]) e.classList.add('mk' + marcasCap[v]);
+    }
+  }
+
+  /* ── Planos de leitura: o servidor guarda quem começou e quando; o progresso vem dos capítulos lidos ── */
+  var PLANOS = [
+    { id: 'PROVERBIOS', nome: 'Provérbios', desc: '1 capítulo por dia, durante 31 dias.', dias: 31, seq: function () { var r = [], i = achar('PRO'); for (var c = 1; c <= INDICE[i][2]; c++) r.push([i, c]); return r; } },
+    { id: 'BIBLIA_1_ANO', nome: 'Bíblia em 1 ano', desc: 'De Gênesis a Apocalipse, em ordem, com 3 ou 4 capítulos por dia.', dias: 365, seq: function () { var r = []; INDICE.forEach(function (l, i) { for (var c = 1; c <= l[2]; c++) r.push([i, c]); }); return r; } }
+  ];
+  var meusPlanos = null, hojeSrv = '';
+  function diasDesde(ini) { var a = ini.split('-'), b = hojeSrv.split('-'); return Math.max(0, Math.round((Date.UTC(+b[0], b[1] - 1, +b[2]) - Date.UTC(+a[0], a[1] - 1, +a[2])) / 864e5)); }
+  function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+  function estadoPlano(p, ini) {
+    var seq = p.seq(), N = seq.length, nao = seq.filter(function (x) { return !ehLido(INDICE[x[0]][0], x[1]); }), lidosN = N - nao.length;
+    var d = diasDesde(ini), meta = Math.min(N, Math.ceil((d + 1) * N / p.dias)), amanha = Math.min(N, Math.ceil((d + 2) * N / p.dias));
+    var lista, rotulo, frase;
+    if (!nao.length) { lista = []; rotulo = ''; frase = 'Plano concluído. Parabéns, você leu tudo!'; }
+    else if (lidosN < meta) { lista = nao.slice(0, Math.min(meta - lidosN, 8)); rotulo = 'Leitura de hoje'; var f = meta - lidosN; frase = f === lista.length && f <= (p.dias === 31 ? 1 : 4) ? '' : 'Faltam ' + plural(f, 'capítulo', 'capítulos') + ' para colocar em dia.'; }
+    else { lista = nao.slice(0, Math.max(1, Math.min(amanha - lidosN, 8))); rotulo = 'Você já leu o de hoje. Quer adiantar?'; frase = lidosN > meta ? 'Você está ' + plural(lidosN - meta, 'capítulo adiantado', 'capítulos adiantados') + '.' : 'Você está em dia.'; }
+    if (lidosN < meta && !frase) frase = 'Você está em dia.';
+    return { N: N, lidosN: lidosN, lista: lista, rotulo: rotulo, frase: frase, dia: Math.min(p.dias, d + 1) };
+  }
+  function pintarPlanos() {
+    var box = $('planosBox'); box.textContent = '';
+    if (meusPlanos === null) { var w = el('p', 'bb-dica', ''); w.appendChild(AL.espera('Carregando')); box.appendChild(w); return; }
+    PLANOS.forEach(function (p) {
+      var meu = null; meusPlanos.forEach(function (x) { if (x.plano === p.id) meu = x; });
+      var card = el('div', 'bb-plano'); card.appendChild(el('h3', '', p.nome)); card.appendChild(el('p', 'bb-dica', p.desc));
+      if (!meu) {
+        var go = el('button', 'al-botao', 'Começar este plano'); go.type = 'button';
+        go.addEventListener('click', function () {
+          AL.ocupado(go, true, 'Começando');
+          AL.chamar('planoIniciar', { plano: p.id }).then(function (r) { meusPlanos = r.planos; hojeSrv = r.hoje; pintarPlanos(); })
+            .catch(function (e) { AL.ocupado(go, false); AL.mostrar($('aviso'), 'erro', (e && e.mensagem) || 'Não foi possível começar. Tente de novo.'); });
+        });
+        card.appendChild(go);
+      } else {
+        var s = estadoPlano(p, meu.inicio), pct = Math.round(s.lidosN * 100 / s.N);
+        var bar = el('div', 'bb-barra'); var fill = el('span', ''); fill.style.width = pct + '%'; bar.appendChild(fill); card.appendChild(bar);
+        card.appendChild(el('p', 'bb-prog', s.lidosN + ' de ' + pontos(s.N) + ' capítulos lidos' + (s.lidosN < s.N ? ' · dia ' + s.dia + ' de ' + p.dias : '')));
+        if (s.rotulo) card.appendChild(el('p', 'bb-prot', s.rotulo));
+        if (s.lista.length) {
+          var ch = el('div', 'bb-pchips');
+          s.lista.forEach(function (x) { var a = el('a', 'bb-pchip', INDICE[x[0]][1] + ' ' + x[1]); a.href = '#' + INDICE[x[0]][0] + '/' + x[1]; ch.appendChild(a); });
+          card.appendChild(ch);
+        }
+        if (s.frase) card.appendChild(el('p', 'bb-dica', s.frase));
+        var sai = el('button', 'al-botao pequeno claro', 'Sair deste plano'); sai.type = 'button';
+        sai.addEventListener('click', function () {
+          confirmar(sai, 'Sair do plano? As leituras que você marcou continuam marcadas.', 'Sair do plano', function () {
+            AL.chamar('planoSair', { plano: p.id, confirmar: true }).then(function (r) { meusPlanos = r.planos; hojeSrv = r.hoje; pintarPlanos(); })
+              .catch(function (e) { AL.mostrar($('aviso'), 'erro', (e && e.mensagem) || 'Não foi possível sair do plano.'); });
+          });
+        });
+        card.appendChild(sai);
+      }
+      box.appendChild(card);
+    });
+  }
+  function viewPlanos() {
+    atual = { t: 'planos' }; mostrar('vPlanos'); pintarPlanos();
+    AL.chamar('planos').then(function (r) { meusPlanos = r.planos || []; hojeSrv = r.hoje; if (atual.t === 'planos') pintarPlanos(); })
+      .catch(function (e) { if (meusPlanos === null) { $('planosBox').textContent = ''; $('planosBox').appendChild(el('p', 'bb-dica', (e && e.mensagem) || 'Não foi possível carregar os planos.')); } });
+  }
+  $('btnMais').addEventListener('click', function () {
+    var ab = $('btnMais').getAttribute('aria-expanded') !== 'true';
+    $('btnMais').setAttribute('aria-expanded', String(ab)); $('menuMais').classList.toggle('aberto', ab); $('btnMais').classList.toggle('aberto', ab);
+  });
   var todasNotas = [];
   function viewNotas() {
     atual = { t: 'notas' }; fecharEditor(); mostrar('vNotas');
@@ -392,6 +512,7 @@
     limparBusca();
     if (h === 'creditos') { atual = { t: 'cred' }; mostrar('vCred'); return; }
     if (h === 'anotacoes') { viewNotas(); return; }
+    if (h === 'planos') { viewPlanos(); return; }
     var i = achar(p[0]);
     if (i < 0) { viewLivros(); return; }
     var c = parseInt(p[1], 10);

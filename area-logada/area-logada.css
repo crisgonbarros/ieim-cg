@@ -368,3 +368,37 @@ button .al-giro,.al-botao .al-giro{color:currentColor}
 .al-inst .al-inst-lista{margin:0 0 12px;padding-left:22px;line-height:1.5;color:rgba(255,255,255,.9)}
 .al-inst .al-inst-lista li{margin-bottom:8px}
 .al-inst-x{position:absolute;top:12px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:1.5rem;line-height:1;cursor:pointer}
+
+/* Bíblia: botão "+" com submenu */
+.bb-linha{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px}
+.bb-linha .bb-continuar{flex:1;margin-bottom:0;min-width:0}
+.bb-mais{flex:none;margin-left:auto;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.bb-mais svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;transition:transform .3s ease}
+.bb-mais.aberto svg{transform:rotate(135deg)}
+.bb-menu{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .28s ease,visibility 0s .28s}
+.bb-menu.aberto{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .28s ease}
+.bb-menu-in{overflow:hidden;min-height:0}
+.bb-menu-in .bb-continuar:first-child{margin-top:6px}
+@media (prefers-reduced-motion:reduce){.bb-menu,.bb-menu.aberto,.bb-mais svg{transition:none}}
+
+/* Planos de leitura */
+.bb-plano{padding:18px;border-radius:20px;margin-bottom:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22)}
+.bb-plano h3{margin:0 0 4px;font-size:20px}
+.bb-barra{height:8px;border-radius:8px;background:rgba(255,255,255,.18);overflow:hidden;margin:10px 0 8px}
+.bb-barra span{display:block;height:100%;border-radius:8px;background:#9fb4ff}
+.bb-prog{margin:0 0 12px;font-size:14px;color:var(--cinza)}
+.bb-prot{margin:0 0 8px;font-weight:700}
+.bb-pchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.bb-pchip{display:inline-block;padding:10px 14px;border-radius:14px;background:#fff;color:#111;text-decoration:none;font-weight:700;font-size:15px}
+
+/* Bíblia: marca-texto */
+.bb-vs.mk1{transition:background .2s;background:rgba(255,214,10,.34);-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:4px}
+.bb-vs.mk2{transition:background .2s;background:rgba(52,199,89,.34);-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:4px}
+.bb-vs.mk3{transition:background .2s;background:rgba(10,132,255,.42);-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:4px}
+.bb-vs.mk4{transition:background .2s;background:rgba(255,105,180,.4);-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:4px}
+.bb-cores{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 4px}
+.bb-cor{width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0}
+.bb-cor.c1{background:#ffd60a}.bb-cor.c2{background:#34c759}.bb-cor.c3{background:#0a84ff}.bb-cor.c4{background:#ff69b4}
+.bb-cor[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.bb-cor-tira{background:none;border:0;color:var(--cinza);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:6px}
+.bb-cor-tira[hidden]{display:none}
