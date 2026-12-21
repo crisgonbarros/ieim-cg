@@ -33,7 +33,7 @@
 
 
 
-<div class="al-topo largo"><span class="sobre">Leitura</span><h1>Bíblia</h1><p>Nova Tradução BibliaTodo (NTB-BR)</p></div>
+<div class="al-topo largo"><div class="bb-sobre"><span class="sobre">Leitura</span><button type="button" class="bb-ajuda" aria-label="Como usar a Bíblia" title="Como usar a Bíblia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8"/><path d="M12 17h.01"/></svg></button></div><h1>Bíblia</h1><p>Nova Tradução BibliaTodo (NTB-BR)</p></div>
 <section class="al-caixa larga bb">
 <div id="aviso" class="al-aviso" hidden role="alert"></div>
 
@@ -45,7 +45,6 @@
 <div id="vLivros">
 <div class="bb-linha">
 <a class="bb-continuar" id="continuar" href="#" hidden><span>Continuar lendo</span><b id="contTxt"></b></a>
-<button type="button" class="bb-ajuda" aria-label="Como usar a Bíblia" title="Como usar a Bíblia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8"/><path d="M12 17h.01"/></svg></button>
 <button type="button" class="bb-mais" id="btnMais" aria-expanded="false" aria-controls="menuMais" aria-label="Mais opções"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
 <div class="bb-menu" id="menuMais"><div class="bb-menu-in">
@@ -69,7 +68,7 @@
 </div>
 
 <div id="vLer" hidden>
-<p class="bb-trilha"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Livros</a><span class="bb-sep" aria-hidden="true">·</span><a id="lerLivro" href="#"></a><button type="button" class="bb-ajuda" aria-label="Como usar a Bíblia" title="Como usar a Bíblia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8"/><path d="M12 17h.01"/></svg></button></p>
+<p class="bb-trilha"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Livros</a><span class="bb-sep" aria-hidden="true">·</span><a id="lerLivro" href="#"></a></p>
 <div class="bb-cab"><h2 class="bb-livro-tit" id="lerTit"></h2><div class="bb-setas" id="lerNav" hidden><a class="bb-seta" id="bAnt_top" href="#" hidden><span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>Anterior</a><a class="bb-seta" id="bProx_top" href="#" hidden>Próximo<span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></span></a></div></div>
 <article class="bb-texto" id="texto" lang="pt-BR"></article>
 <div class="bb-notas" id="notasBox" hidden><h3>Minhas anotações deste capítulo</h3><p class="bb-dica">Toque no número de um versículo para anotar.</p><div id="notasLista"></div><button type="button" class="al-botao pequeno claro" id="btnNotaCap">Anotar o capítulo todo</button></div>
@@ -262,7 +261,19 @@
       var tr = document.querySelectorAll('#texto .bb-vs[data-v="' + v + '"]'), sp = tr[tr.length - 1];
       if (sp) sp.parentNode.insertBefore(box, sp.nextSibling); else $('notasBox').insertBefore(box, $('notasLista'));
     } else $('notasBox').insertBefore(box, $('notasLista'));
-    editor = box; ta.focus();
+    editor = box; ta.focus(); mostrarEditor(box);
+  }
+  function mostrarEditor(box) {
+    var vv = window.visualViewport;
+    function ajustar() {
+      if (!box.isConnected) return;
+      var alt = vv ? vv.height : window.innerHeight, topo = vv ? vv.offsetTop : 0, r = box.getBoundingClientRect(), f = 12, dy = 0;
+      if (r.height > alt - 2 * f || r.top < topo + f) dy = r.top - topo - f;
+      else if (r.bottom > topo + alt - f) dy = r.bottom - (topo + alt - f);
+      if (Math.abs(dy) > 1) window.scrollBy(0, dy);
+    }
+    setTimeout(ajustar, 60); setTimeout(ajustar, 350); setTimeout(ajustar, 700);
+    if (vv) { vv.addEventListener('resize', ajustar); setTimeout(function () { vv.removeEventListener('resize', ajustar); }, 1500); }
   }
   function carregarNotas(cod, c, i) {
     notasCap = []; fecharEditor(); pintarNotas();

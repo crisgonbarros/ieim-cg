@@ -437,3 +437,11 @@ input[type=radio]:focus-visible{outline:3px solid #9fb4ff;outline-offset:2px}
 .bb-vn::before{content:'';position:absolute;inset:-12px -9px}
 .al-acoes .al-link{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
 .al-tab{font-size:12.5px}
+
+/* "?" na linha de LEITURA, à esquerda */
+.bb-sobre{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.bb-sobre .sobre{margin:0}
+.bb-sobre .bb-ajuda{width:26px;height:26px;margin:-4px 0;position:relative;border-color:rgba(255,255,255,.3)}
+.bb-sobre .bb-ajuda::before{content:'';position:absolute;inset:-9px}
+.bb-sobre .bb-ajuda svg{width:18px;height:18px}
+.bb-sobre .bb-ajuda{margin-left:auto}
