@@ -30,6 +30,7 @@
     cuidado: svg('<circle cx="12" cy="12" r="8.6"/><path d="M8.6 14.2a4.4 4.4 0 0 0 6.8 0"/><path d="M9.2 9.7h.01M14.8 9.7h.01"/>'),
     pix: svg('<rect x="3.2" y="6" width="17.6" height="12.5" rx="3"/><path d="M3.2 10.2h17.6"/><path d="M16.2 14.4h1.6"/>'),
     administracao: svg('<path d="M12 3.4 19 6v5.4c0 4.3-2.9 7.7-7 9.2-4.1-1.5-7-4.9-7-9.2V6z"/><path d="m9 12 2.2 2.2L15.2 10"/>'),
+    meusdados: svg('<circle cx="12" cy="8.6" r="3.6"/><path d="M4.8 20c.6-3.8 3.4-5.8 7.2-5.8s6.6 2 7.2 5.8"/>'),
     voltar: svg('<path d="M14.5 5.5 8 12l6.5 6.5"/>'),
     sair: svg('<path d="M10 4.6H6.6A1.6 1.6 0 0 0 5 6.2v11.6a1.6 1.6 0 0 0 1.6 1.6H10"/><path d="m14.2 8 4 4-4 4M18.2 12H9.6"/>')
   };
@@ -42,6 +43,7 @@
   ];
   // Itens do painel "Mais".
   var MAIS = [
+    { id: 'meusdados', href: '/area-logada/meus-dados/', txt: 'Meus dados', ic: ICONES.meusdados },
     { id: 'aniversariantes', href: '/area-logada/aniversariantes/', txt: 'Aniversariantes', ic: ICONES.aniversariantes },
     { id: 'cuidado', href: '/area-logada/como-voce-esta/', txt: 'Como você está', ic: ICONES.cuidado },
     { id: 'pix', href: '/area-logada/pix/', txt: 'Dízimos e ofertas', ic: ICONES.pix },
@@ -153,6 +155,7 @@
       cx = AL.el('div', { classe: 'al-inst-fundo' }, [cart]);
       cx.addEventListener('click', function (e) { if (e.target === cx) fechar(); });
       document.body.appendChild(cx); document.addEventListener('keydown', tecla); x.focus();
+      return fechar;
     },
 
     primeiroNome: function (n) { return String(n || '').trim().split(' ')[0]; },

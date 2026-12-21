@@ -54,7 +54,7 @@
 
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var eu = null, abaAtual = '', pend = { aprovacoes: [], validacoes: [] }, todos = [], listaMin = null;
+  var eu = null, abaAtual = '', pend = { aprovacoes: [], validacoes: [] }, todos = [], listaMin = null, pedidosC = [], fotos = {};
   var rotuloTipo = { membro: 'Membro', visitante: 'Visitante', lider: 'Líder de ministério', diretoria: 'Diretoria', 'pastor(a)': 'Pastor(a)' };
   var CARGOS = { diretoria: ['Presidente', 'Vice-presidente', '1º Tesoureiro(a)', '2º Tesoureiro(a)', 'Secretário(a)'],
     'pastor(a)': ['Pastor presidente', 'Pastor coordenador de ministérios', 'Pastor de congregação', 'Pastor(a) auxiliar'] };
@@ -172,10 +172,22 @@
 
   function cartao(f, tipoLista) {
     var li = AL.el('li', { classe: 'al-item' }), botoes = AL.el('div', { classe: 'botoes' });
-    li.appendChild(AL.el('h3', { texto: f.nome }));
+    if (tipoLista === 'pessoas' && eu.admin.gerir) {
+      var bol = AL.el('span', { classe: 'bolinha', 'aria-hidden': 'true' });
+      if (fotos[f.id]) bol.appendChild(AL.el('img', { alt: '', src: 'data:image/jpeg;base64,' + fotos[f.id] })); else bol.textContent = String(f.nome || '?').trim().charAt(0).toUpperCase();
+      li.appendChild(AL.el('div', { classe: 'linha-nome' }, [bol, AL.el('h3', { texto: f.nome })]));
+    } else li.appendChild(AL.el('h3', { texto: f.nome }));
     meta(f).forEach(function (m) { li.appendChild(m); });
     var id = f.id, gere = eu.admin.gerir, souMaster = eu.admin.master, euMesmo = f.id === eu.id;
-    if (tipoLista === 'aprovacoes') {
+    if (tipoLista === 'pedidos') {
+      var ped = f;
+      li.innerHTML = '';
+      li.appendChild(AL.el('h3', { texto: ped.nome }));
+      li.appendChild(AL.el('p', { classe: 'meta', texto: (ped.tipo === 'email' ? 'Quer trocar o e-mail ' + ped.email + ' por ' + ped.novo_email : 'Quer encerrar o cadastro') + ' · ' + ped.quando }));
+      if (ped.tipo === 'encerrar') li.appendChild(AL.el('p', { classe: 'meta', texto: 'Ao encerrar, a pessoa perde o acesso e some das listas. Os dados ficam guardados como histórico.' }));
+      acao(li, botoes, ped.tipo === 'email' ? 'Aprovar a troca' : 'Encerrar o cadastro', ped.tipo === 'email' ? 'verde' : 'perigo', ped.tipo === 'email' ? 'Trocar o e-mail de ' + ped.nome + ' para ' + ped.novo_email + '? A pessoa é avisada.' : 'Encerrar o cadastro de ' + ped.nome + '? Ela perde o acesso agora e é avisada por e-mail.', function () { return AL.chamar('pedidoDecidir', { id: ped.id, decisao: 'aprovar' }); });
+      acao(li, botoes, 'Recusar', 'perigo', 'Recusar o pedido de ' + ped.nome + '?', function () { return AL.chamar('pedidoDecidir', { id: ped.id, decisao: 'recusar' }); });
+    } else if (tipoLista === 'aprovacoes') {
       acao(li, botoes, 'Aprovar', 'verde', 'Aprovar ' + f.nome + ' como ' + (rotuloTipo[f.tipo] || f.tipo).toLowerCase() + '? A pessoa recebe um e-mail.', function () { return AL.chamar('aprovar', { id: id }); });
       acao(li, botoes, 'Não aprovar', 'perigo', 'Não aprovar o pedido. Como a pessoa deve ficar?', function (v) { return AL.chamar('recusar', { id: id, novoTipo: v }); },
         [{ v: 'membro', t: 'Membro (a diretoria valida depois)' }, { v: 'visitante', t: 'Visitante ou frequentador' }]);
@@ -185,7 +197,7 @@
     } else {
       var tags = AL.el('div', { classe: 'al-tags' });
       if (f.master) tags.appendChild(AL.el('span', { classe: 'al-tag ok', texto: 'Administrador' }));
-      var st = f.status === 'aprovado' ? ['ok', 'Ativo'] : f.status === 'pendente' ? ['pend', 'Pendente'] : ['bloq', 'Bloqueado'];
+      var st = f.status === 'aprovado' ? ['ok', 'Ativo'] : f.status === 'pendente' ? ['pend', 'Pendente'] : f.status === 'encerrado' ? ['bloq', 'Encerrado'] : ['bloq', 'Bloqueado'];
       tags.appendChild(AL.el('span', { classe: 'al-tag ' + st[0], texto: st[1] }));
       if (f.semSenha && f.status === 'aprovado') tags.appendChild(AL.el('span', { classe: 'al-tag pend', texto: 'Ainda não criou a senha' }));
       li.insertBefore(tags, li.firstChild.nextSibling);
@@ -203,6 +215,7 @@
       if (souMaster && !euMesmo && !f.master) {
         if (f.status === 'aprovado') acao(li, botoes, 'Bloquear acesso', 'perigo', 'Bloquear ' + f.nome + '? A pessoa perde o acesso agora e é avisada por e-mail.', function () { return AL.chamar('bloquear', { id: id }); });
         else if (f.status === 'bloqueado') acao(li, botoes, 'Liberar acesso', 'verde', 'Liberar o acesso de ' + f.nome + '?', function () { return AL.chamar('desbloquear', { id: id }); });
+        else if (f.status === 'encerrado') acao(li, botoes, 'Reativar', 'verde', 'Reativar o cadastro de ' + f.nome + '? A pessoa volta a ter acesso com a mesma senha.', function () { return AL.chamar('desbloquear', { id: id }); });
         acao(li, botoes, 'Excluir', 'perigo', 'Excluir ' + f.nome + ' de vez? O cadastro, os níveis, os pedidos de oração e as respostas dela somem e isso não tem volta.', function () { return AL.chamar('excluirUsuario', { id: id, confirmar: true }); });
       }
     }
@@ -216,6 +229,7 @@
       return todos.filter(function (f) { return !q || (f.nome + ' ' + f.email).toLowerCase().indexOf(q) !== -1; });
     }
     if (abaAtual === 'precad') return todos.filter(function (f) { return f.semSenha && f.status === 'aprovado'; });
+    if (abaAtual === 'pedidos') return pedidosC;
     return pend[abaAtual] || [];
   }
 
@@ -227,7 +241,7 @@
     if (transf) { desenharTransferencia(); return; }
     var l = lista();
     if (!l.length) {
-      var v = { aprovacoes: 'Nenhum pedido aguardando aprovação.', validacoes: 'Nenhum membro aguardando validação.', precad: 'Todos os pré-cadastrados já entraram.', pessoas: 'Nenhum usuário encontrado.' };
+      var v = { aprovacoes: 'Nenhum pedido aguardando aprovação.', validacoes: 'Nenhum membro aguardando validação.', precad: 'Todos os pré-cadastrados já entraram.', pedidos: 'Nenhum pedido de troca de e-mail ou de encerramento.', pessoas: 'Nenhum usuário encontrado.' };
       ul.appendChild(AL.el('li', { classe: 'al-vazio', texto: v[abaAtual] })); return;
     }
     l.forEach(function (f) { ul.appendChild(cartao(f, abaAtual)); });
@@ -247,7 +261,7 @@
     if (eu.admin.aprovar) def.push(['aprovacoes', 'Aprovações', pend.aprovacoes.length]);
     if (eu.admin.validar) def.push(['validacoes', 'Validar membros', pend.validacoes.length]);
     if (eu.admin.gerir) { def.push(['pessoas', 'Pessoas', 0]); def.push(['precad', 'Ainda não entraram', sem]); }
-    if (eu.admin.master) def.push(['transferir', 'Transferir administrador', 0]);
+    if (eu.admin.master) { def.push(['pedidos', 'Pedidos', pedidosC.length]); def.push(['transferir', 'Transferir administrador', 0]); }
     if (!abaAtual || !def.some(function (d) { return d[0] === abaAtual; })) abaAtual = def[0][0];
     def.forEach(function (d) {
       var b = AL.el('button', { type: 'button', role: 'tab', 'aria-selected': d[0] === abaAtual ? 'true' : 'false' }, [d[1], d[2] ? AL.el('span', { classe: 'num', texto: String(d[2]) }) : null]);
@@ -259,8 +273,9 @@
   function carregar() {
     AL.esconder($('aviso'));
     var p = [(eu.admin.aprovar || eu.admin.validar) ? AL.chamar('pendencias') : Promise.resolve({ aprovacoes: [], validacoes: [] })];
-    if (eu.admin.gerir) p.push(AL.chamar('usuarios'));
-    return Promise.all(p).then(function (r) { pend = r[0]; todos = r[1] ? ordenar(r[1].usuarios) : []; abas(); desenhar(); })
+    if (eu.admin.gerir) { p.push(AL.chamar('usuarios')); p.push(AL.chamar('fotosMini').catch(function () { return { fotos: {} }; })); }
+    if (eu.admin.master) p.push(AL.chamar('pedidosConta').catch(function () { return { pedidos: [] }; }));
+    return Promise.all(p).then(function (r) { pend = r[0]; todos = r[1] ? ordenar(r[1].usuarios) : []; fotos = (r[2] && r[2].fotos) || {}; var pc = eu.admin.gerir ? r[3] : r[1]; pedidosC = (eu.admin.master && pc && pc.pedidos) || []; abas(); desenhar(); })
       .catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
   }
 

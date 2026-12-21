@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meus dados | IEIM Campo Grande</title>
+<meta name="description" content="Seus dados, foto, senha e e-mail na área de membros da IEIM Campo Grande.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#040405">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/area-logada/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="App IEIM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta property="og:title" content="Meus dados | IEIM Campo Grande">
+<meta property="og:description" content="Seus dados, foto, senha e e-mail na área de membros da IEIM Campo Grande.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.irmaosmenonitas.com.br/img/og_ieim.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/area-logada/area-logada.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="tem-barra">
+<script src="/menu.js"></script>
+<nav class="al-tabs" id="barra" aria-label="Menu do aplicativo"></nav>
+<main class="al-fundo">
+<div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
+
+
+
+<div class="al-topo largo"><span class="sobre">Área de membros</span><h1>Meus dados</h1><p>Mantenha o seu cadastro completo e em dia.</p></div>
+<section class="al-coluna md">
+<div id="aviso" class="al-aviso" hidden role="alert"></div>
+<div id="conteudo"><p class="al-vazio"><span class='al-esp' role='status'><svg class='al-giro' viewBox='0 0 24 24' aria-hidden='true'><path d='M21 12a9 9 0 1 1-3-6.7'/><path d='M21 3.5V8h-4.5'/></svg><span>Carregando</span><i class='al-pts' aria-hidden='true'><b>.</b><b>.</b><b>.</b></i></span></p></div>
+</section>
+</main>
+<footer class="al-rodape">
+<img src="/img/logo_ieim_completo_branco.svg" alt="Igreja Evangélica Irmãos Menonitas" width="150">
+<nav aria-label="Rodapé"><a href="/privacidade/">Privacidade</a><a href="/cookies/">Cookies</a><a href="/termos/">Termos</a></nav>
+<p>Igreja Evangélica Irmãos Menonitas · CNPJ 26.856.633/0001-90<br>Rua Camapuã, 141, Amambaí, Campo Grande/MS · CEP 79008-270</p>
+</footer>
+<script src="/area-logada/area-logada.js"></script>
+<script>
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var D = null, fotoGrande = null;
+  var ROT = { 'telefone': 'telefone', 'endereço': 'endereço' };
+  function el(t, a, f) { return AL.el(t, a || {}, f); }
+  function campo(rotulo, input, dica) { var c = el('div', { classe: 'al-campo' }, [el('label', { texto: rotulo }), input]); if (dica) c.appendChild(el('p', { classe: 'meta', texto: dica })); return c; }
+  function sel(lista, valor, vazio) {
+    var s = el('select', {}, [el('option', { value: '', texto: vazio })].concat(lista.map(function (x) { return el('option', { value: x, texto: x }); }))); s.value = valor || ''; return s;
+  }
+  function bloco(titulo) { var b = el('div', { classe: 'md-bloco' }); b.appendChild(el('h2', { texto: titulo })); return b; }
+  function inicial(n) { return String(n || '?').trim().charAt(0).toUpperCase(); }
+  function pintarFoto(no, b64) {
+    AL.limpar(no);
+    if (b64) { var i = el('img', { alt: 'Sua foto', src: 'data:image/jpeg;base64,' + b64 }); no.appendChild(i); }
+    else no.appendChild(el('span', { texto: inicial(D.dados.nome) }));
+  }
+
+  /* ── recorte quadrado da foto ── */
+  function recortar(arquivo) {
+    return new Promise(function (ok, nao) {
+      var url = URL.createObjectURL(arquivo), img = new Image();
+      img.onerror = function () { URL.revokeObjectURL(url); nao({ mensagem: 'Não consegui abrir essa imagem. Escolha outra foto.' }); };
+      img.onload = function () {
+        var S = 280, w = img.naturalWidth, h = img.naturalHeight;
+        if (!w || !h) { nao({ mensagem: 'Não consegui abrir essa imagem. Escolha outra foto.' }); return; }
+        var base = S / Math.min(w, h), z = 1, ox = (S - w * base) / 2, oy = (S - h * base) / 2;
+        var palco = el('div', { classe: 'md-palco' }), im = el('img', { alt: '', src: url, draggable: 'false' }), guia = el('div', { classe: 'md-guia', 'aria-hidden': 'true' });
+        palco.appendChild(im); palco.appendChild(guia);
+        var zoom = el('input', { type: 'range', min: '1', max: '3', step: '0.01', value: '1', 'aria-label': 'Aproximar a foto' });
+        var corpo = el('div', { classe: 'md-recorte' }), usar = el('button', { type: 'button', classe: 'al-botao', texto: 'Usar esta foto' }), cancela = el('button', { type: 'button', classe: 'al-botao claro', texto: 'Cancelar' });
+        corpo.appendChild(el('p', { classe: 'meta', texto: 'Arraste a foto para enquadrar o seu rosto e use a barra para aproximar.' }));
+        corpo.appendChild(palco); corpo.appendChild(zoom); corpo.appendChild(el('div', { classe: 'botoes' }, [usar, cancela]));
+        function limitar() {
+          var s = base * z; ox = Math.min(0, Math.max(S - w * s, ox)); oy = Math.min(0, Math.max(S - h * s, oy));
+          im.style.width = (w * s) + 'px'; im.style.height = (h * s) + 'px'; im.style.transform = 'translate(' + ox + 'px,' + oy + 'px)';
+        }
+        limitar();
+        var arrasta = null;
+        palco.addEventListener('pointerdown', function (e) { arrasta = { x: e.clientX, y: e.clientY, ox: ox, oy: oy }; try { palco.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
+        palco.addEventListener('pointermove', function (e) { if (!arrasta) return; ox = arrasta.ox + e.clientX - arrasta.x; oy = arrasta.oy + e.clientY - arrasta.y; limitar(); });
+        ['pointerup', 'pointercancel'].forEach(function (n) { palco.addEventListener(n, function () { arrasta = null; }); });
+        zoom.addEventListener('input', function () {
+          var antes = base * z, cx = (S / 2 - ox) / antes, cy = (S / 2 - oy) / antes; z = parseFloat(zoom.value); var s = base * z; ox = S / 2 - cx * s; oy = S / 2 - cy * s; limitar();
+        });
+        var fecha = AL.janela('Recortar a foto', corpo);
+        function sai() { URL.revokeObjectURL(url); if (fecha) fecha(); }
+        cancela.addEventListener('click', function () { sai(); nao({ cancelado: true }); });
+        usar.addEventListener('click', function () {
+          var s = base * z;
+          function gerar(lado, q) {
+            var c = document.createElement('canvas'); c.width = lado; c.height = lado; var g = c.getContext('2d');
+            g.fillStyle = '#fff'; g.fillRect(0, 0, lado, lado);
+            g.imageSmoothingQuality = 'high'; g.drawImage(img, -ox / s, -oy / s, S / s, S / s, 0, 0, lado, lado);
+            return c.toDataURL('image/jpeg', q).split(',')[1];
+          }
+          var r = { grande: gerar(320, 0.85), mini: gerar(80, 0.8) }; sai(); ok(r);
+        });
+      };
+      img.src = url;
+    });
+  }
+
+  function blocoFoto() {
+    var b = bloco('Sua foto'), circulo = el('div', { classe: 'md-foto' }), inp = el('input', { type: 'file', accept: 'image/*', hidden: 'hidden' });
+    var btn = el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: D.dados.foto ? 'Trocar foto' : 'Escolher foto' });
+    pintarFoto(circulo, null);
+    if (D.dados.foto) AL.chamar('minhaFoto').then(function (r) { pintarFoto(circulo, r.foto); }).catch(function () {});
+    btn.addEventListener('click', function () { inp.click(); });
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+      recortar(f).then(function (r) {
+        AL.ocupado(btn, true, 'Enviando...');
+        return AL.chamar('salvarFoto', { grande: r.grande, mini: r.mini }).then(function (x) {
+          D = x; pintarFoto(circulo, r.grande); AL.ocupado(btn, false); btn.textContent = 'Trocar foto';
+          AL.mostrar($('aviso'), 'ok', 'Foto salva.'); window.scrollTo(0, 0);
+        });
+      }).catch(function (e) { AL.ocupado(btn, false); if (e && !e.cancelado) AL.mostrar($('aviso'), 'erro', e.mensagem || 'Não foi possível salvar a foto.'); });
+    });
+    b.appendChild(el('div', { classe: 'md-fotolinha' }, [circulo, el('div', {}, [btn, el('p', { classe: 'meta', texto: 'A foto aparece só para você e, bem pequena, para quem cuida dos cadastros da igreja.' })])]));
+    b.appendChild(inp); return b;
+  }
+
+  function blocoDados() {
+    var b = bloco('Seus dados'), d = D.dados, ed = D.editavel, op = D.opcoes;
+    var nome = el('input', { type: 'text', readonly: 'readonly' }); nome.value = d.nome;
+    var mail = el('input', { type: 'text', readonly: 'readonly' }); mail.value = d.email;
+    var tel = el('input', { type: 'tel', autocomplete: 'tel', maxlength: '20' }); tel.value = d.telefone;
+    var end = el('input', { type: 'text', autocomplete: 'street-address', maxlength: '200' }); end.value = d.endereco;
+    var civ = sel(op.estadoCivil, d.estado_civil, 'Escolha');
+    var igr = ed.igreja ? sel(op.igrejas, '', 'Escolha a sua igreja') : el('input', { type: 'text', readonly: 'readonly' });
+    if (!ed.igreja) igr.value = d.igreja;
+    var nas = el('input', { type: ed.data_nascimento ? 'date' : 'text' }); if (!ed.data_nascimento) nas.setAttribute('readonly', 'readonly'); nas.value = ed.data_nascimento ? '' : d.data_nascimento.split('-').reverse().join('/');
+    var con = el('input', { type: 'date' }); con.value = d.data_conversao;
+    var bat = el('input', { type: 'date' }); bat.value = d.data_batismo;
+    b.appendChild(campo('Nome completo', nome, 'O nome não muda por aqui. Para corrigir, fale com a diretoria.'));
+    b.appendChild(campo('E-mail', mail, 'Para trocar, use "Trocar o e-mail" mais abaixo.'));
+    b.appendChild(campo('Telefone com DDD', tel));
+    b.appendChild(campo('Endereço', end));
+    b.appendChild(campo('Estado civil', civ));
+    b.appendChild(campo('Igreja', igr, ed.igreja ? '' : 'Para mudar de igreja, fale com a diretoria.'));
+    b.appendChild(campo('Data de nascimento', nas, ed.data_nascimento ? 'Depois de salva, não muda mais por aqui.' : ''));
+    if (!D.visitante) { b.appendChild(campo('Data de conversão', con)); b.appendChild(campo('Data de batismo', bat)); }
+    var erro = el('p', { classe: 'meta', style: 'color:#ff9d96', texto: '' }), ok = el('button', { type: 'button', classe: 'al-botao', texto: 'Salvar meus dados' });
+    ok.addEventListener('click', function () {
+      erro.textContent = '';
+      var dados = { telefone: tel.value, endereco: end.value, estado_civil: civ.value };
+      if (ed.igreja && igr.value) dados.igreja = igr.value;
+      if (ed.data_nascimento && nas.value) dados.data_nascimento = nas.value;
+      if (!D.visitante) { dados.data_conversao = con.value; dados.data_batismo = bat.value; }
+      AL.ocupado(ok, true, 'Salvando...');
+      AL.chamar('salvarDados', { dados: dados }).then(function (x) { D = x; desenhar(); AL.mostrar($('aviso'), 'ok', 'Dados salvos.'); window.scrollTo(0, 0); })
+        .catch(function (e) { AL.ocupado(ok, false); erro.textContent = e.mensagem; });
+    });
+    b.appendChild(ok); b.appendChild(erro); return b;
+  }
+
+  function blocoNiveis() {
+    var b = bloco('Seus níveis na igreja'), chips = el('div', { classe: 'md-chips' });
+    D.perfis.forEach(function (p) { chips.appendChild(el('span', { classe: 'al-tag ok', texto: AL.rotuloPerfil(p) })); });
+    b.appendChild(chips);
+    if (D.ministerios.length) b.appendChild(el('p', { classe: 'meta', texto: 'Líder de: ' + D.ministerios.join(', ') }));
+    b.appendChild(el('p', { classe: 'meta', texto: 'Os níveis são definidos pela diretoria. Se algo estiver errado, fale com ela.' }));
+    return b;
+  }
+
+  /* Seção que abre e fecha. */
+  function secao(titulo, textoBotao, montar) {
+    var b = bloco(titulo), area = el('div', { classe: 'md-area', hidden: 'hidden' }), btn = el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: textoBotao });
+    btn.addEventListener('click', function () {
+      if (!area.hidden) { area.hidden = true; return; }
+      AL.limpar(area); montar(area, function () { area.hidden = true; }); area.hidden = false;
+    });
+    b.appendChild(btn); b.appendChild(area); return b;
+  }
+  function senhaCampo(rotulo, ac) { var i = el('input', { type: 'password', autocomplete: ac, maxlength: '200' }); return { no: campo(rotulo, i), i: i }; }
+
+  function blocoSenha() {
+    return secao('Senha', 'Trocar a senha', function (area, fechar) {
+      var a = senhaCampo('Senha atual', 'current-password'), n = senhaCampo('Nova senha', 'new-password'), n2 = senhaCampo('Repita a nova senha', 'new-password');
+      var erro = el('p', { classe: 'meta', style: 'color:#ff9d96', texto: '' }), ok = el('button', { type: 'button', classe: 'al-botao pequeno', texto: 'Salvar nova senha' });
+      area.appendChild(a.no); area.appendChild(n.no); area.appendChild(n2.no); area.appendChild(el('p', { classe: 'meta', texto: 'Use ao menos 10 caracteres, com letras e números.' }));
+      area.appendChild(ok); area.appendChild(erro);
+      ok.addEventListener('click', function () {
+        erro.textContent = ''; if (n.i.value !== n2.i.value) { erro.textContent = 'As duas senhas novas não são iguais.'; return; }
+        AL.ocupado(ok, true, 'Salvando...');
+        AL.chamar('trocarSenha', { atual: a.i.value, nova: n.i.value }).then(function () { AL.ocupado(ok, false); fechar(); AL.mostrar($('aviso'), 'ok', 'Senha trocada. Nos outros aparelhos, você vai precisar entrar de novo.'); window.scrollTo(0, 0); })
+          .catch(function (e) { AL.ocupado(ok, false); erro.textContent = e.mensagem; });
+      });
+    });
+  }
+
+  function blocoEmail() {
+    var pend = D.pedidos.some(function (p) { return p.tipo === 'email' && p.status === 'pendente'; });
+    var b = secao('E-mail de acesso', 'Trocar o e-mail', function (area, fechar) {
+      var s = senhaCampo('Sua senha', 'current-password'), ni = el('input', { type: 'email', autocomplete: 'email', maxlength: '120' });
+      var cod = el('input', { type: 'text', inputmode: 'numeric', maxlength: '6', autocomplete: 'one-time-code' });
+      var erro = el('p', { classe: 'meta', style: 'color:#ff9d96', texto: '' }), p1 = el('button', { type: 'button', classe: 'al-botao pequeno', texto: 'Enviar código para o e-mail novo' });
+      var passo2 = el('div', { hidden: 'hidden' }), p2 = el('button', { type: 'button', classe: 'al-botao pequeno', texto: 'Enviar pedido ao administrador' });
+      passo2.appendChild(campo('Código enviado ao e-mail novo', cod)); passo2.appendChild(p2);
+      area.appendChild(el('p', { classe: 'meta', texto: 'Você continua entrando com o e-mail atual até o administrador aprovar a troca.' }));
+      area.appendChild(campo('E-mail novo', ni)); area.appendChild(s.no); area.appendChild(p1); area.appendChild(passo2); area.appendChild(erro);
+      p1.addEventListener('click', function () {
+        erro.textContent = ''; AL.ocupado(p1, true, 'Enviando...');
+        AL.chamar('emailPedir', { senha: s.i.value, novo: ni.value }).then(function () { AL.ocupado(p1, false); p1.hidden = true; ni.disabled = true; s.i.disabled = true; passo2.hidden = false; cod.focus(); AL.mostrar($('aviso'), 'ok', 'Enviamos um código de 6 números para o e-mail novo. Ele vale por 10 minutos.'); })
+          .catch(function (e) { AL.ocupado(p1, false); erro.textContent = e.mensagem; });
+      });
+      p2.addEventListener('click', function () {
+        erro.textContent = ''; AL.ocupado(p2, true, 'Enviando...');
+        AL.chamar('emailConfirmar', { novo: ni.value, codigo: cod.value }).then(function (x) { D = x; desenhar(); AL.mostrar($('aviso'), 'ok', 'Pedido enviado. Assim que o administrador decidir, você recebe um e-mail.'); window.scrollTo(0, 0); })
+          .catch(function (e) { AL.ocupado(p2, false); erro.textContent = e.mensagem; });
+      });
+    });
+    if (pend) b.querySelector('button').hidden = true;
+    return b;
+  }
+
+  function blocoPedidos() {
+    var l = D.pedidos; if (!l.length) return null;
+    var b = bloco('Seus pedidos'), ul = el('ul', { classe: 'md-pedidos' });
+    var st = { pendente: 'Aguardando o administrador', aprovado: 'Aprovado', recusado: 'Não aprovado' };
+    l.forEach(function (p) {
+      var t = p.tipo === 'email' ? 'Trocar o e-mail para ' + p.novo_email : 'Encerrar o meu cadastro';
+      var li = el('li', {}, [el('b', { texto: t }), el('span', { classe: 'meta', texto: (st[p.status] || p.status) + ' · ' + p.quando })]);
+      if (p.status === 'pendente') {
+        var c = el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: 'Cancelar pedido' });
+        c.addEventListener('click', function () { AL.ocupado(c, true, 'Cancelando...'); AL.chamar('pedidoCancelar', { id: p.id }).then(function (x) { D = x; desenhar(); }).catch(function (e) { AL.ocupado(c, false); AL.mostrar($('aviso'), 'erro', e.mensagem); }); });
+        li.appendChild(c);
+      }
+      ul.appendChild(li);
+    });
+    b.appendChild(ul); return b;
+  }
+
+  function blocoEncerrar() {
+    var pend = D.pedidos.some(function (p) { return p.tipo === 'encerrar' && p.status === 'pendente'; });
+    if (pend) return null;
+    if (D.perfis.some(function (p) { return p.perfil === 'master'; })) {
+      var m = bloco('Encerrar o cadastro'); m.appendChild(el('p', { classe: 'meta', texto: 'O administrador precisa transferir esse nível a outra pessoa antes de poder encerrar o cadastro.' })); return m;
+    }
+    return secao('Encerrar o cadastro', 'Quero encerrar o meu cadastro', function (area) {
+      var s = senhaCampo('Sua senha', 'current-password');
+      var erro = el('p', { classe: 'meta', style: 'color:#ff9d96', texto: '' }), ok = el('button', { type: 'button', classe: 'al-botao pequeno perigo', texto: 'Pedir o encerramento' });
+      area.appendChild(el('p', { texto: 'O seu acesso será encerrado. Os dados do seu período ficam guardados no histórico da igreja, sem nenhum uso, e você pode pedir informações sobre eles à diretoria.' }));
+      area.appendChild(el('p', { classe: 'meta', texto: 'O pedido vai para o administrador. Até ele decidir, você continua com acesso.' }));
+      area.appendChild(s.no); area.appendChild(ok); area.appendChild(erro);
+      ok.addEventListener('click', function () {
+        erro.textContent = ''; AL.ocupado(ok, true, 'Enviando...');
+        AL.chamar('encerrarPedir', { senha: s.i.value }).then(function (x) { D = x; desenhar(); AL.mostrar($('aviso'), 'ok', 'Pedido enviado ao administrador.'); window.scrollTo(0, 0); })
+          .catch(function (e) { AL.ocupado(ok, false); erro.textContent = e.mensagem; });
+      });
+    });
+  }
+
+  function desenhar() {
+    var no = $('conteudo'); AL.limpar(no);
+    if (D.faltam && D.faltam.length) no.appendChild(el('div', { classe: 'al-aviso info', texto: 'Falta preencher: ' + D.faltam.join(', ') + '.' }));
+    [blocoFoto(), blocoDados(), blocoNiveis(), blocoSenha(), blocoEmail(), blocoPedidos(), blocoEncerrar()].forEach(function (b) { if (b) no.appendChild(b); });
+  }
+
+  AL.exigirSessao().then(function (u) {
+    AL.barra($('barra'), u, 'meusdados');
+    return AL.chamar('meusDados').then(function (r) { D = r; desenhar(); });
+  }).catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); $('conteudo').hidden = true; });
+})();
+</script>
+</body>
+</html>

@@ -37,6 +37,7 @@
 <section class="al-coluna">
 <div id="aviso" class="al-aviso" hidden role="alert"></div>
 <div id="faixa" class="al-aviso info" hidden></div>
+<div id="incompleto" class="al-aviso info md-aviso-inc" hidden></div>
 <div class="al-blocos" id="blocos">
 <a class="al-bloco alerta" id="bAdmin" href="/area-logada/administracao/" hidden><h2>Administração</h2><b id="tAdmin" class="carrega"><span class='al-esp' role='status'><svg class='al-giro' viewBox='0 0 24 24' aria-hidden='true'><path d='M21 12a9 9 0 1 1-3-6.7'/><path d='M21 3.5V8h-4.5'/></svg><span>Carregando</span><i class='al-pts' aria-hidden='true'><b>.</b><b>.</b><b>.</b></i></span></b><p id="dAdmin"></p><span class="mais">Abrir administração</span></a>
 <a class="al-bloco alerta" id="bOracao" href="/area-logada/oracao/" hidden><h2>Pedidos de oração</h2><b id="tOracao" class="carrega"><span class='al-esp' role='status'><svg class='al-giro' viewBox='0 0 24 24' aria-hidden='true'><path d='M21 12a9 9 0 1 1-3-6.7'/><path d='M21 3.5V8h-4.5'/></svg><span>Carregando</span><i class='al-pts' aria-hidden='true'><b>.</b><b>.</b><b>.</b></i></span></b><p id="dOracao"></p><span class="mais">Ver pedidos</span></a>
@@ -66,6 +67,16 @@
     if (u.validacao === 'pendente') { $('faixa').hidden = false; $('faixa').textContent = 'A diretoria ainda vai confirmar o seu cadastro de membro. Enquanto isso, você já pode usar a área normalmente.'; }
     if (u.validacao === 'recusado') { $('faixa').hidden = false; $('faixa').textContent = 'O seu cadastro está como visitante/frequentador. Para ajustar, fale com a diretoria.'; }
     AL.parabens(u);
+    (function () {
+      var f = u.faltam || [], tk = (AL.token() || '').slice(0, 16), chave = 'ieim_inc_fechado';
+      var fechado = ''; try { fechado = localStorage.getItem(chave) || ''; } catch (e) {}
+      if (!f.length || fechado === tk) return;
+      var box = $('incompleto'); box.hidden = false;
+      var txt = AL.el('span', {}, ['Seu cadastro está incompleto. Falta: ' + f.join(', ') + '. ', AL.el('a', { href: '/area-logada/meus-dados/', texto: 'Completar agora' })]);
+      var x = AL.el('button', { type: 'button', texto: '×', 'aria-label': 'Fechar o aviso' });
+      x.addEventListener('click', function () { box.hidden = true; try { localStorage.setItem(chave, tk); } catch (e) {} });
+      box.appendChild(txt); box.appendChild(x);
+    })();
 
     // blocos que dependem de dados: vêm todos na mesma resposta do servidor (uma chamada só)
     if (u.admin && (u.admin.aprovar || u.admin.validar)) $('bAdmin').hidden = false;
@@ -77,7 +88,7 @@
       u.perfis.some(function (p) { return p.perfil === 'pastor(a)'; }) ? AL.chamar('oracoesRecebidas') : Promise.resolve(null)
     ]).then(function (x) {
       var o = { hoje: x[0].hoje };
-      if (x[1]) o.pendencias = { aprovacoes: (x[1].aprovacoes || []).length, validacoes: (x[1].validacoes || []).length };
+      if (x[1]) o.pendencias = { aprovacoes: (x[1].aprovacoes || []).length, validacoes: (x[1].validacoes || []).length, contas: x[1].contas || 0 };
       if (x[2]) o.oracoes = x[2].pedidos.length;
       return o;
     });
@@ -93,6 +104,7 @@
         var pd = r.pendencias || { aprovacoes: 0, validacoes: 0 }, a = pd.aprovacoes, v = pd.validacoes, partes = [];
         if (u.admin.aprovar && a) partes.push(plural(a, 'aprovação', 'aprovações'));
         if (u.admin.validar && v) partes.push(plural(v, 'membro para validar', 'membros para validar'));
+        if (u.admin.master && pd.contas) partes.push(plural(pd.contas, 'pedido de conta', 'pedidos de conta'));
         $('tAdmin').className = ''; $('tAdmin').textContent = partes.length ? partes.join(' e ') : 'Nada aguardando';
         $('dAdmin').textContent = partes.length ? 'Aguardando a sua decisão.' : 'Tudo em dia por aqui.';
         if (!partes.length) $('bAdmin').classList.remove('alerta');
