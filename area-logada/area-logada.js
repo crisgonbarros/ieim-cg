@@ -184,8 +184,9 @@
     exigirSessao: function (opcoes) {
       opcoes = opcoes || {};
       if (!AL.token()) { location.replace('/area-logada/entrar/'); return new Promise(function () {}); }
-      return AL.chamar('eu').then(function (r) {
+      return AL.chamar('eu', opcoes.inicio ? { inicio: true } : {}).then(function (r) {
         var u = r.usuario;
+        AL.dadosInicio = r.inicio || null;
         if (u.status === 'pendente' && !opcoes.aceitaPendente) { location.replace('/area-logada/aguardando/'); return new Promise(function () {}); }
         return u;
       }).catch(function (e) {
@@ -301,6 +302,8 @@
   };
 
   window.AL = AL;
+  // Sem sessão (entrar, cadastro, esqueci a senha): acorda o servidor enquanto a pessoa digita.
+  if (!AL.token()) setTimeout(function () { AL.chamar('ping').catch(function () {}); }, 50);
   AL.barraRapida();
 
   /* Teclado do celular aberto: a barra de baixo se esconde (volta quando o teclado fecha). */

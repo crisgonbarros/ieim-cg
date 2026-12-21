@@ -58,7 +58,7 @@
   var $ = function (id) { return document.getElementById(id); };
   function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
   AL.instalar($('btnInstalar'));
-  AL.exigirSessao().then(function (u) {
+  AL.exigirSessao({ inicio: true }).then(function (u) {
     AL.barra($('barra'), u, 'inicio');
     $('ola').textContent = 'Olá, ' + AL.primeiroNome(u.nome);
     $('igr').textContent = u.igreja ? 'Igreja ' + u.igreja : '';
@@ -67,34 +67,48 @@
     if (u.validacao === 'recusado') { $('faixa').hidden = false; $('faixa').textContent = 'O seu cadastro está como visitante/frequentador. Para ajustar, fale com a diretoria.'; }
     AL.parabens(u);
 
-    // blocos que dependem de dados: cada um preenche quando a resposta chega
-    AL.chamar('aniversariantes').then(function (r) {
+    // blocos que dependem de dados: vêm todos na mesma resposta do servidor (uma chamada só)
+    if (u.admin && (u.admin.aprovar || u.admin.validar)) $('bAdmin').hidden = false;
+    if (u.perfis.some(function (p) { return p.perfil === 'pastor(a)'; })) $('bOracao').hidden = false;
+    var di = AL.dadosInicio;
+    var pronto = di ? Promise.resolve(di) : Promise.all([
+      AL.chamar('aniversariantes'),
+      (u.admin && (u.admin.aprovar || u.admin.validar)) ? AL.chamar('pendencias') : Promise.resolve(null),
+      u.perfis.some(function (p) { return p.perfil === 'pastor(a)'; }) ? AL.chamar('oracoesRecebidas') : Promise.resolve(null)
+    ]).then(function (x) {
+      var o = { hoje: x[0].hoje };
+      if (x[1]) o.pendencias = { aprovacoes: (x[1].aprovacoes || []).length, validacoes: (x[1].validacoes || []).length };
+      if (x[2]) o.oracoes = x[2].pedidos.length;
+      return o;
+    });
+    pronto.then(function (r) {
       var ul = $('lAniv'); AL.limpar(ul);
-      if (!r.hoje.length) { ul.appendChild(AL.el('li', { texto: 'Ninguém faz aniversário hoje.', classe: 'carrega' })); return; }
-      r.hoje.slice(0, 5).forEach(function (p) { ul.appendChild(AL.el('li', { texto: p.nome })); });
-      if (r.hoje.length > 5) ul.appendChild(AL.el('li', { texto: 'e mais ' + (r.hoje.length - 5), classe: 'carrega' }));
-    }).catch(function () { AL.limpar($('lAniv')); $('lAniv').appendChild(AL.el('li', { texto: 'Não foi possível carregar agora.', classe: 'carrega' })); });
-
-    if (u.admin && (u.admin.aprovar || u.admin.validar)) {
-      $('bAdmin').hidden = false;
-      AL.chamar('pendencias').then(function (r) {
-        var a = (r.aprovacoes || []).length, v = (r.validacoes || []).length, partes = [];
+      if (!r.hoje.length) ul.appendChild(AL.el('li', { texto: 'Ninguém faz aniversário hoje.', classe: 'carrega' }));
+      else {
+        r.hoje.slice(0, 5).forEach(function (p) { ul.appendChild(AL.el('li', { texto: p.nome })); });
+        if (r.hoje.length > 5) ul.appendChild(AL.el('li', { texto: 'e mais ' + (r.hoje.length - 5), classe: 'carrega' }));
+      }
+      if (u.admin && (u.admin.aprovar || u.admin.validar)) {
+        $('bAdmin').hidden = false;
+        var pd = r.pendencias || { aprovacoes: 0, validacoes: 0 }, a = pd.aprovacoes, v = pd.validacoes, partes = [];
         if (u.admin.aprovar && a) partes.push(plural(a, 'aprovação', 'aprovações'));
         if (u.admin.validar && v) partes.push(plural(v, 'membro para validar', 'membros para validar'));
         $('tAdmin').className = ''; $('tAdmin').textContent = partes.length ? partes.join(' e ') : 'Nada aguardando';
         $('dAdmin').textContent = partes.length ? 'Aguardando a sua decisão.' : 'Tudo em dia por aqui.';
         if (!partes.length) $('bAdmin').classList.remove('alerta');
-      }).catch(function () { $('tAdmin').className = ''; $('tAdmin').textContent = 'Abrir a administração'; });
-    }
-    if (u.perfis.some(function (p) { return p.perfil === 'pastor(a)'; })) {
-      $('bOracao').hidden = false;
-      AL.chamar('oracoesRecebidas').then(function (r) {
-        var n = r.pedidos.length;
+      }
+      if (u.perfis.some(function (p) { return p.perfil === 'pastor(a)'; })) {
+        $('bOracao').hidden = false;
+        var n = r.oracoes || 0;
         $('tOracao').className = ''; $('tOracao').textContent = n ? plural(n, 'pedido novo', 'pedidos novos') : 'Nenhum pedido novo';
         $('dOracao').textContent = n ? 'Esperando a sua oração.' : 'Todos os pedidos já foram orados.';
         if (!n) $('bOracao').classList.remove('alerta');
-      }).catch(function () { $('tOracao').className = ''; $('tOracao').textContent = 'Abrir os pedidos'; });
-    }
+      }
+    }).catch(function () {
+      AL.limpar($('lAniv')); $('lAniv').appendChild(AL.el('li', { texto: 'Não foi possível carregar agora.', classe: 'carrega' }));
+      if (u.admin && (u.admin.aprovar || u.admin.validar)) { $('bAdmin').hidden = false; $('tAdmin').className = ''; $('tAdmin').textContent = 'Abrir a administração'; }
+      if (u.perfis.some(function (p) { return p.perfil === 'pastor(a)'; })) { $('bOracao').hidden = false; $('tOracao').className = ''; $('tOracao').textContent = 'Abrir os pedidos'; }
+    });
   }).catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
 })();
 </script>
