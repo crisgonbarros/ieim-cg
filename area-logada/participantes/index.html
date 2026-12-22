@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Participantes | IEIM Campo Grande</title>
+<meta name="description" content="Participantes dos ministérios, na área de membros da IEIM Campo Grande.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#040405">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/area-logada/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="App IEIM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta property="og:title" content="Participantes | IEIM Campo Grande">
+<meta property="og:description" content="Participantes dos ministérios, na área de membros da IEIM Campo Grande.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.irmaosmenonitas.com.br/img/og_ieim.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/area-logada/area-logada.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="tem-barra">
+<script src="/menu.js"></script>
+<nav class="al-tabs" id="barra" aria-label="Menu do aplicativo"></nav>
+<main class="al-fundo">
+<div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
+
+
+
+<div class="al-topo largo"><span class="sobre">Área de membros</span><h1>Participantes</h1><p>Quem participa dos ministérios.</p></div>
+<section class="al-coluna md">
+<div id="aviso" class="al-aviso" hidden role="alert"></div>
+<div id="conteudo"><p class="al-vazio"><span class='al-esp' role='status'><svg class='al-giro' viewBox='0 0 24 24' aria-hidden='true'><path d='M21 12a9 9 0 1 1-3-6.7'/><path d='M21 3.5V8h-4.5'/></svg><span>Carregando</span><i class='al-pts' aria-hidden='true'><b>.</b><b>.</b><b>.</b></i></span></p></div>
+</section>
+</main>
+<footer class="al-rodape">
+<img src="/img/logo_ieim_completo_branco.svg" alt="Igreja Evangélica Irmãos Menonitas" width="150">
+<nav aria-label="Rodapé"><a href="/privacidade/">Privacidade</a><a href="/cookies/">Cookies</a><a href="/termos/">Termos</a></nav>
+<p>Igreja Evangélica Irmãos Menonitas · CNPJ 26.856.633/0001-90<br>Rua Camapuã, 141, Amambaí, Campo Grande/MS · CEP 79008-270</p>
+</footer>
+<script src="/area-logada/area-logada.js"></script>
+<script>
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var el = AL.el;
+
+  function acao(botao, fn) {
+    botao.addEventListener('click', function () {
+      AL.ocupado(botao, true, 'Aguarde...');
+      fn().then(carregar).catch(function (e) { AL.ocupado(botao, false); AL.mostrar($('aviso'), 'erro', e.mensagem); });
+    });
+  }
+  function retirar(botao, m, p) {
+    var pronto = false;
+    botao.addEventListener('click', function () {
+      if (!pronto) { pronto = true; botao.textContent = 'Confirmar retirada'; botao.classList.add('perigo'); setTimeout(function () { pronto = false; botao.textContent = 'Retirar'; botao.classList.remove('perigo'); }, 5000); return; }
+      AL.ocupado(botao, true, 'Retirando...');
+      AL.chamar('participanteRetirar', { id_usuario: p.id, id_ministerio: m.id }).then(carregar).catch(function (e) { AL.ocupado(botao, false); AL.mostrar($('aviso'), 'erro', e.mensagem); });
+    });
+  }
+
+  function desenhar(lista) {
+    var no = $('conteudo'); AL.limpar(no);
+    if (!lista.length) { no.appendChild(el('p', { classe: 'al-vazio', texto: 'Você não tem ministérios para acompanhar.' })); return; }
+    lista.forEach(function (m) {
+      var bloco = el('div', { classe: 'pt-min' });
+      bloco.appendChild(el('h2', { texto: m.nome }));
+      if (m.lideres.length) bloco.appendChild(el('p', { classe: 'meta', texto: 'Líder: ' + m.lideres.map(function (x) { return x.nome; }).join(', ') }));
+      if (m.pendentes.length) {
+        bloco.appendChild(el('p', { classe: 'meta', texto: 'Aguardando aprovação (' + m.pendentes.length + ')' }));
+        m.pendentes.forEach(function (p) {
+          var linha = el('div', { classe: 'pt-pessoa' }, [el('span', { texto: p.nome + (p.igreja ? ' · ' + p.igreja : '') })]);
+          if (m.aprovar) {
+            var bs = el('div', { classe: 'botoes' }), a = el('button', { type: 'button', classe: 'al-botao pequeno verde', texto: 'Aprovar' }), r = el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: 'Recusar' });
+            acao(a, function () { return AL.chamar('participanteDecidir', { id_usuario: p.id, id_ministerio: m.id, decisao: 'aprovar' }); });
+            acao(r, function () { return AL.chamar('participanteDecidir', { id_usuario: p.id, id_ministerio: m.id, decisao: 'recusar' }); });
+            bs.appendChild(a); bs.appendChild(r); linha.appendChild(bs);
+          }
+          bloco.appendChild(linha);
+        });
+      }
+      bloco.appendChild(el('p', { classe: 'meta', texto: 'Participantes (' + m.ativos.length + ')' }));
+      if (!m.ativos.length) bloco.appendChild(el('p', { classe: 'meta', texto: 'Ninguém ainda.' }));
+      m.ativos.forEach(function (p) {
+        var linha = el('div', { classe: 'pt-pessoa' }, [el('span', { texto: p.nome + (p.igreja ? ' · ' + p.igreja : '') })]);
+        if (m.retirar) { var b = el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: 'Retirar' }); retirar(b, m, p); linha.appendChild(el('div', { classe: 'botoes' }, [b])); }
+        bloco.appendChild(linha);
+      });
+      no.appendChild(bloco);
+    });
+  }
+
+  function carregar() {
+    return AL.chamar('participantes').then(function (r) { AL.esconder($('aviso')); desenhar(r.ministerios); })
+      .catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
+  }
+
+  AL.exigirSessao().then(function (u) {
+    if (!u.lider) { location.replace('/area-logada/'); return; }
+    AL.barra($('barra'), u, 'participantes'); return carregar();
+  }).catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
+})();
+</script>
+</body>
+</html>

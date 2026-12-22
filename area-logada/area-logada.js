@@ -31,6 +31,8 @@
     pix: svg('<rect x="3.2" y="6" width="17.6" height="12.5" rx="3"/><path d="M3.2 10.2h17.6"/><path d="M16.2 14.4h1.6"/>'),
     administracao: svg('<path d="M12 3.4 19 6v5.4c0 4.3-2.9 7.7-7 9.2-4.1-1.5-7-4.9-7-9.2V6z"/><path d="m9 12 2.2 2.2L15.2 10"/>'),
     meusdados: svg('<circle cx="12" cy="8.6" r="3.6"/><path d="M4.8 20c.6-3.8 3.4-5.8 7.2-5.8s6.6 2 7.2 5.8"/>'),
+    mensagens: svg('<rect x="3.5" y="5.5" width="17" height="13" rx="2.4"/><path d="m4.5 7.5 7.5 5.6 7.5-5.6"/>'),
+    participantes: svg('<circle cx="9" cy="8.6" r="3"/><path d="M3.6 19c.5-3.2 2.7-4.8 5.4-4.8s4.9 1.6 5.4 4.8"/><path d="M15.6 6.2a3 3 0 0 1 0 5.6M17.4 14.5c1.9.6 3.1 2.1 3.4 4.5"/>'),
     voltar: svg('<path d="M14.5 5.5 8 12l6.5 6.5"/>'),
     sair: svg('<path d="M10 4.6H6.6A1.6 1.6 0 0 0 5 6.2v11.6a1.6 1.6 0 0 0 1.6 1.6H10"/><path d="m14.2 8 4 4-4 4M18.2 12H9.6"/>')
   };
@@ -43,10 +45,12 @@
   ];
   // Itens do painel "Mais".
   var MAIS = [
+    { id: 'mensagens', href: '/area-logada/mensagens/', txt: 'Mensagens', ic: ICONES.mensagens, msgs: true },
     { id: 'meusdados', href: '/area-logada/meus-dados/', txt: 'Meus dados', ic: ICONES.meusdados },
     { id: 'aniversariantes', href: '/area-logada/aniversariantes/', txt: 'Aniversariantes', ic: ICONES.aniversariantes },
     { id: 'cuidado', href: '/area-logada/como-voce-esta/', txt: 'Como você está', ic: ICONES.cuidado },
     { id: 'pix', href: '/area-logada/pix/', txt: 'Dízimos e ofertas', ic: ICONES.pix },
+    { id: 'participantes', href: '/area-logada/participantes/', txt: 'Participantes', ic: ICONES.participantes, lider: true },
     { id: 'administracao', href: '/area-logada/administracao/', txt: 'Administração', ic: ICONES.administracao, admin: true }
   ];
 
@@ -54,7 +58,14 @@
     MESES: MESES,
     token: function () { return ler('ieim_token'); },
     guardarToken: function (t) { guardar('ieim_token', t); },
-    limparSessao: function () { guardar('ieim_token', null); guardar('ieim_admin', null); },
+    limparSessao: function () { guardar('ieim_token', null); guardar('ieim_admin', null); guardar('ieim_lider', null); guardar('ieim_msgs', null); },
+
+    /* Mensagens não lidas: guardado no aparelho só para desenhar a bolinha na barra na hora. */
+    guardarMsgs: function (n) {
+      n = Number(n) || 0; guardar('ieim_msgs', n ? String(n) : null);
+      var b = document.getElementById('al-mais-btn'); if (b) b.classList.toggle('com-aviso', n > 0);
+      var m = document.getElementById('al-msgs-n'); if (m) { m.textContent = n > 99 ? '99+' : String(n); m.hidden = !n; }
+    },
 
     /* Chama o Apps Script. Devolve a resposta ou lança { erro, mensagem }. */
     chamar: function (acao, dados) {
@@ -190,6 +201,7 @@
       return AL.chamar('eu', opcoes.inicio ? { inicio: true } : {}).then(function (r) {
         var u = r.usuario;
         AL.dadosInicio = r.inicio || null;
+        if (AL.dadosInicio && AL.dadosInicio.mensagens !== undefined) AL.guardarMsgs(AL.dadosInicio.mensagens);
         if (u.status === 'pendente' && !opcoes.aceitaPendente) { location.replace('/area-logada/aguardando/'); return new Promise(function () {}); }
         return u;
       }).catch(function (e) {
@@ -204,7 +216,7 @@
 
     /* Menu do aplicativo: barra embaixo no celular, lateral em tela grande. 'Mais' abre um painel com o restante.
        atual: 'inicio' | 'avisos' | 'oracao' | 'aniversariantes' | 'cuidado' | 'pix' | 'administracao' */
-    desenharBarra: function (no, admin, atual) {
+    desenharBarra: function (no, admin, atual, lider) {
       AL.limparMais();
       AL.limpar(no);
       PRINCIPAL.forEach(function (i) {
@@ -218,6 +230,8 @@
       var mais = AL.el('button', { type: 'button', classe: 'al-tab', id: 'al-mais-btn', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-controls': 'al-mais' });
       mais.innerHTML = ICONES.mais + '<span>Mais</span>';
       if (dentroDeMais) mais.setAttribute('aria-current', 'page');
+      var naoLidas = Number(ler('ieim_msgs')) || 0;
+      if (naoLidas > 0) mais.classList.add('com-aviso');
       no.appendChild(mais);
 
       var veu = AL.el('div', { classe: 'al-mais-veu', id: 'al-mais-veu', hidden: '' });
@@ -228,7 +242,9 @@
       };
       MAIS.forEach(function (i) {
         if (i.admin && !admin) return;
+        if (i.lider && !lider) return;
         var a = item('a', { href: i.href }, i.ic, i.txt);
+        if (i.msgs) { var pil = AL.el('b', { classe: 'al-pilula', id: 'al-msgs-n', texto: naoLidas > 99 ? '99+' : String(naoLidas) }); pil.hidden = !naoLidas; a.appendChild(pil); }
         if (i.id === atual) a.setAttribute('aria-current', 'page');
         folha.appendChild(a);
       });
@@ -250,7 +266,7 @@
         var primeiro = folha.querySelector('a,button'); if (primeiro) primeiro.focus();
       });
       veu.addEventListener('click', function () { fechar(false); });
-      no.dataset.admin = admin ? '1' : '0';
+      no.dataset.admin = admin ? '1' : '0'; no.dataset.lider = lider ? '1' : '0';
     },
 
     limparMais: function () {
@@ -260,8 +276,9 @@
     /* Resposta do servidor: só redesenha se o item Administração mudou em relação ao que já está na tela. */
     barra: function (no, u, atual) {
       var admin = !!(u.admin && (u.admin.aprovar || u.admin.validar || u.admin.gerir));
-      guardar('ieim_admin', admin ? '1' : null);
-      if (no.dataset.admin !== (admin ? '1' : '0') || !no.firstChild) AL.desenharBarra(no, admin, atual);
+      var lider = !!u.lider;
+      guardar('ieim_admin', admin ? '1' : null); guardar('ieim_lider', lider ? '1' : null);
+      if (no.dataset.admin !== (admin ? '1' : '0') || no.dataset.lider !== (lider ? '1' : '0') || !no.firstChild) AL.desenharBarra(no, admin, atual, lider);
     },
 
     /* Barra na hora, sem esperar o servidor. O atalho de Administração vem da última visita; o servidor continua conferindo cada ação. */
@@ -269,8 +286,8 @@
       var no = document.getElementById('barra');
       if (!no || !AL.token()) return;
       var c = location.pathname.replace(/\/+$/, '').split('/').pop();
-      var atual = { 'area-logada': 'inicio', avisos: 'avisos', aniversariantes: 'aniversariantes', oracao: 'oracao', biblia: 'biblia', 'como-voce-esta': 'cuidado', pix: 'pix', administracao: 'administracao' }[c] || '';
-      AL.desenharBarra(no, ler('ieim_admin') === '1', atual);
+      var atual = { 'area-logada': 'inicio', avisos: 'avisos', aniversariantes: 'aniversariantes', oracao: 'oracao', biblia: 'biblia', 'como-voce-esta': 'cuidado', pix: 'pix', administracao: 'administracao', mensagens: 'mensagens', participantes: 'participantes', 'meus-dados': 'meusdados' }[c] || '';
+      AL.desenharBarra(no, ler('ieim_admin') === '1', atual, ler('ieim_lider') === '1');
     },
 
     rotuloPerfil: function (p) {

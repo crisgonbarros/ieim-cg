@@ -58,6 +58,7 @@
 <label class="al-tipo"><input type="radio" name="tipo" value="lider"><b>Líder de ministério</b><small>Precisa da aprovação do administrador.</small></label>
 </div></div>
 <div id="blocoLider" class="al-campo" hidden><span class="al-rotulo">Ministério(s) que você lidera</span><div class="al-checks" id="mins"></div></div>
+<div id="blocoPart" class="al-campo"><span class="al-rotulo">Ministérios de que você participa <span class="opc">(opcional)</span></span><div class="al-checks" id="minsPart"></div><p class="meta">O líder de cada ministério confirma a sua participação.</p></div>
 
 <div class="al-campo"><label for="nome">Nome completo</label><input id="nome" type="text" autocomplete="name" maxlength="120" required></div>
 <div class="al-linha2">
@@ -139,16 +140,17 @@
       $('blocoTipo').hidden = true; $('nome').value = pre.nome || '';
       var b = $('boasvindas'); b.hidden = false;
       b.textContent = 'Olá, ' + AL.primeiroNome(pre.nome) + '. O seu acesso já está reservado como ' + pre.perfis.map(AL.rotuloPerfil).join(' e ') + '. Complete os dados e crie a senha.';
-    } else { carregarMinisterios(); }
+    }
+    carregarMinisterios();
   }
   function carregarMinisterios() {
-    var no = $('mins'); if (no.childNodes.length) return;
+    var no = $('mins'), np = $('minsPart'); if (no.childNodes.length || np.childNodes.length) return;
     AL.chamar('ministerios', { token: '' }).then(function (r) {
       var grupo = null;
       r.ministerios.forEach(function (m) {
-        if (m.grupo !== grupo) { grupo = m.grupo; no.appendChild(AL.el('h4', { texto: grupo })); }
-        var cx = AL.el('input', { type: 'checkbox', value: m.id });
-        no.appendChild(AL.el('label', {}, [cx, m.nome]));
+        if (m.grupo !== grupo) { grupo = m.grupo; no.appendChild(AL.el('h4', { texto: grupo })); np.appendChild(AL.el('h4', { texto: grupo })); }
+        no.appendChild(AL.el('label', {}, [AL.el('input', { type: 'checkbox', value: m.id }), m.nome]));
+        np.appendChild(AL.el('label', {}, [AL.el('input', { type: 'checkbox', value: m.id }), m.nome]));
       });
     }).catch(function () { no.appendChild(AL.el('p', { classe: 'al-vazio', texto: 'Não foi possível carregar os ministérios. Recarregue a página.' })); });
   }
@@ -177,7 +179,7 @@
     var b = $('b3'); AL.ocupado(b, true, 'Enviando...');
     AL.chamar('cadastrar', {
       ticket: ticket, senha: $('s1').value, token: '',
-      dados: { tipo: tipo(), ministerios: mins, nome: $('nome').value, telefone: $('tel').value, endereco: $('end').value,
+      dados: { tipo: tipo(), ministerios: mins, participacao: Array.prototype.map.call(document.querySelectorAll('#minsPart input:checked'), function (i) { return i.value; }), nome: $('nome').value, telefone: $('tel').value, endereco: $('end').value,
         estado_civil: $('civil').value, igreja: $('igreja').value, data_nascimento: $('nasc').value, data_conversao: $('conv').value, data_batismo: $('bat').value, consentimento: true }
     }).then(function (r) { apagarTicket(); AL.guardarToken(r.token); location.replace(AL.destino(r.usuario)); })
       .catch(function (e) { AL.ocupado(b, false); if (e.erro === 'ticket') { apagarTicket(); passo(1); } AL.mostrar(aviso, 'erro', e.mensagem); });

@@ -172,6 +172,35 @@
     return b;
   }
 
+  function blocoParticipacao() {
+    var lista = D.participacao || [];
+    if (!lista.length) return null;
+    var b = bloco('Ministérios de que você participa'), box = el('div', { classe: 'al-checks' }), grupo = null, caixas = [];
+    var NOTA = { lider: 'Você lidera', pendente: 'Aguardando aprovação do líder', sim: 'Aprovado', recusado: 'Não aprovado' };
+    lista.forEach(function (m) {
+      if (m.grupo !== grupo) { grupo = m.grupo; box.appendChild(el('h4', { texto: grupo })); }
+      var cx = el('input', { type: 'checkbox', value: m.id });
+      cx.checked = m.estado === 'lider' || m.estado === 'sim' || m.estado === 'pendente';
+      if (m.estado === 'lider') cx.disabled = true; else caixas.push(cx);
+      var rot = el('label', {}, [cx, m.nome]);
+      if (NOTA[m.estado]) rot.appendChild(el('small', { classe: 'meta', texto: ' · ' + NOTA[m.estado] }));
+      box.appendChild(rot);
+    });
+    b.appendChild(box);
+    b.appendChild(el('p', { classe: 'meta', texto: 'O líder de cada ministério confirma a sua participação. Só depois disso você recebe as mensagens do ministério.' }));
+    var ok = el('button', { type: 'button', classe: 'al-botao', texto: 'Salvar ministérios' }), msg = el('p', { classe: 'meta' });
+    ok.addEventListener('click', function () {
+      AL.ocupado(ok, true, 'Salvando...'); msg.textContent = '';
+      var ids = caixas.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+      AL.chamar('participacaoSalvar', { ministerios: ids }).then(function (r) {
+        AL.ocupado(ok, false); ok.textContent = 'Salvar ministérios'; D.participacao = r.participacao;
+        var nb = blocoParticipacao(); b.replaceWith(nb);
+        var m2 = nb.querySelector('p.status') || el('p', { classe: 'meta status', texto: 'Ministérios salvos.' }); nb.appendChild(m2);
+      }).catch(function (e) { AL.ocupado(ok, false); ok.textContent = 'Salvar ministérios'; msg.textContent = e.mensagem; });
+    });
+    b.appendChild(ok); b.appendChild(msg); return b;
+  }
+
   /* Seção que abre e fecha. */
   function secao(titulo, textoBotao, montar) {
     var b = bloco(titulo), area = el('div', { classe: 'md-area', hidden: 'hidden' }), btn = el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: textoBotao });
@@ -263,7 +292,7 @@
   function desenhar() {
     var no = $('conteudo'); AL.limpar(no);
     if (D.faltam && D.faltam.length) no.appendChild(el('div', { classe: 'al-aviso info', texto: 'Falta preencher: ' + D.faltam.join(', ') + '.' }));
-    [blocoFoto(), blocoDados(), blocoNiveis(), blocoSenha(), blocoEmail(), blocoPedidos(), blocoEncerrar()].forEach(function (b) { if (b) no.appendChild(b); });
+    [blocoFoto(), blocoDados(), blocoNiveis(), blocoParticipacao(), blocoSenha(), blocoEmail(), blocoPedidos(), blocoEncerrar()].forEach(function (b) { if (b) no.appendChild(b); });
   }
 
   AL.exigirSessao().then(function (u) {

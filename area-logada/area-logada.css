@@ -471,3 +471,26 @@ input[type=radio]:focus-visible{outline:3px solid #9fb4ff;outline-offset:2px}
 .al-item .linha-nome{display:flex;gap:12px;align-items:center;margin:0 0 4px}
 .al-item .linha-nome h3{margin:0}
 .md-bloco [hidden],.md-area[hidden],.md-aviso-inc[hidden]{display:none!important}
+
+/* v2.8: mensagens e participantes */
+.al-tab.com-aviso{position:relative}
+.al-tab.com-aviso::after{content:"";position:absolute;top:6px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:#ff6b5e;box-shadow:0 0 0 2px rgba(20,20,24,.9)}
+.al-pilula{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:#ff6b5e;color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.al-pilula[hidden]{display:none}
+.mg-lista{list-style:none;margin:0;padding:0}
+.mg-item{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:16px;margin:0 0 10px;overflow:hidden}
+.mg-item.nova{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.1)}
+.mg-cab{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:14px 16px;cursor:pointer;min-height:44px}
+.mg-cab b{display:block;font-size:16px}
+.mg-cab .meta{display:block;margin-top:2px}
+.mg-ponto{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff6b5e;margin-right:8px;vertical-align:middle}
+.mg-corpo{padding:0 16px 14px;white-space:pre-wrap;word-break:break-word;line-height:1.5}
+.mg-corpo[hidden]{display:none}
+.mg-form textarea{width:100%;min-height:150px;resize:vertical}
+.mg-leitores ul{margin:6px 0 10px;padding-left:18px}
+.pt-min{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px;margin:0 0 12px}
+.pt-min h2{font-size:17px;margin:0 0 8px}
+.pt-pessoa{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.1)}
+.pt-pessoa:first-of-type{border-top:0}
+.pt-pessoa .botoes{display:flex;gap:8px}
+.md-min{display:flex;gap:10px;align-items:center;padding:6px 0}
