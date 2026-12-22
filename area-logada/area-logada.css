@@ -525,3 +525,19 @@ input[type=radio]:focus-visible{outline:3px solid #9fb4ff;outline-offset:2px}
 .al-botao:disabled{opacity:.4;cursor:default}
 #voltar:not(:empty){margin-bottom:18px}
 #acoes:not(:empty){margin-bottom:18px}
+
+/* v2.13: solicitações e área do ministério */
+.sl-status{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:14px;font-size:13px;font-weight:700;background:rgba(255,255,255,.14)}
+.sl-recebida{background:rgba(120,160,255,.28)}
+.sl-em_analise{background:rgba(255,200,90,.30)}
+.sl-aprovada{background:rgba(90,200,140,.32)}
+.sl-negada{background:rgba(255,120,110,.30)}
+.sl-cancelada{background:rgba(255,255,255,.12);opacity:.8}
+.sl-detalhe p{margin:6px 0}
+.sl-hist{list-style:none;padding:0;margin:8px 0 0}
+.sl-hist li{padding:6px 0;border-top:1px solid rgba(255,255,255,.10);font-size:14.5px}
+.sl-onde{display:flex;flex-direction:column;gap:6px}
+.sl-op{display:flex;align-items:center;gap:8px;min-height:44px}
+.sl-form input[type=date],.sl-form input[type=time],.sl-form input[type=file]{width:100%}
+.sl-form button.al-botao{margin-top:8px}
+.mn-titulo{margin:24px 0 8px;font-size:18px}

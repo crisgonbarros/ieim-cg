@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solicitações | IEIM Campo Grande</title>
+<meta name="description" content="Solicitações e reservas de espaço da IEIM Campo Grande.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#040405">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/area-logada/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="App IEIM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta property="og:title" content="Solicitações | IEIM Campo Grande">
+<meta property="og:description" content="Solicitações e reservas de espaço da IEIM Campo Grande.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.irmaosmenonitas.com.br/img/og_ieim.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/area-logada/area-logada.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="tem-barra">
+<script src="/menu.js"></script>
+<nav class="al-tabs" id="barra" aria-label="Menu do aplicativo"></nav>
+<main class="al-fundo">
+<div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
+
+
+
+<div class="al-topo largo"><span class="sobre">Área de membros</span><h1>Solicitações</h1><p id="sub">Pedidos e reservas de espaço.</p></div>
+<section class="al-coluna md">
+<div id="aviso" class="al-aviso" hidden role="alert"></div>
+<div id="voltar"></div>
+<div id="acoes"></div>
+<div id="filtros" class="mt-filtros"></div>
+<div id="conteudo"><p class="al-vazio"><span class='al-esp' role='status'><svg class='al-giro' viewBox='0 0 24 24' aria-hidden='true'><path d='M21 12a9 9 0 1 1-3-6.7'/><path d='M21 3.5V8h-4.5'/></svg><span>Carregando</span><i class='al-pts' aria-hidden='true'><b>.</b><b>.</b><b>.</b></i></span></p></div>
+</section>
+</main>
+<footer class="al-rodape">
+<img src="/img/logo_ieim_completo_branco.svg" alt="Igreja Evangélica Irmãos Menonitas" width="150">
+<nav aria-label="Rodapé"><a href="/privacidade/">Privacidade</a><a href="/cookies/">Cookies</a><a href="/termos/">Termos</a></nav>
+<p>Igreja Evangélica Irmãos Menonitas · CNPJ 26.856.633/0001-90<br>Rua Camapuã, 141, Amambaí, Campo Grande/MS · CEP 79008-270</p>
+</footer>
+<script src="/area-logada/area-logada.js"></script>
+<script>
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var el = AL.el, OP = null, filtro = 'abertas', MAXANEXO = 8 * 1024 * 1024;
+  var ROT_DATA = { espaco: 'Data', material: 'Quando você precisa', compra: 'Para quando (opcional)', verba_evento: 'Data do evento', verba_acao: 'Para quando (opcional)', verba_ministerio: 'Para quando (opcional)', manutencao: 'Para quando (opcional)', divulgacao: 'Data do evento', midia: 'Data', reembolso: 'Data da despesa' };
+
+  function erroAviso(e) { AL.mostrar($('aviso'), 'erro', e.mensagem); }
+  function dataBr(d) { return d ? d.split('-').reverse().join('/') : ''; }
+  function reais(v) { return v ? 'R$ ' + Number(v).toFixed(2).replace('.', ',') : ''; }
+  function hojeIso() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function pilula(p) { return el('b', { classe: 'sl-status sl-' + p.status, texto: p.status_rotulo }); }
+  function confirmar(botao, rotulo, rotuloConf, acao) {
+    var pronto = false;
+    botao.addEventListener('click', function () {
+      if (!pronto) { pronto = true; botao.textContent = rotuloConf; botao.classList.add('perigo'); setTimeout(function () { pronto = false; botao.textContent = rotulo; botao.classList.remove('perigo'); }, 5000); return; }
+      AL.ocupado(botao, true, 'Enviando...');
+      acao().catch(function (e) { AL.ocupado(botao, false); botao.textContent = rotulo; erroAviso(e); });
+    });
+  }
+  function carregarOpcoes() {
+    if (OP) return Promise.resolve(OP);
+    return AL.chamar('solicitacaoOpcoes').then(function (r) { OP = r; return r; });
+  }
+
+  /* ───── Lista ───── */
+  function lista() {
+    AL.limpar($('voltar')); AL.limpar($('acoes')); AL.esconder($('aviso'));
+    $('sub').textContent = 'Pedidos e reservas de espaço.';
+    return AL.chamar('solicitacoes').then(function (r) {
+      var acoes = $('acoes'); AL.limpar(acoes);
+      if (r.pode) { var nova = el('button', { type: 'button', classe: 'al-botao pequeno', texto: 'Nova solicitação' }); nova.addEventListener('click', function () { location.hash = 'nova'; }); acoes.appendChild(nova); }
+      var fi = $('filtros'); AL.limpar(fi);
+      [['abertas', 'Abertas'], ['todas', 'Todas']].forEach(function (f) {
+        var b = el('button', { type: 'button', classe: 'mt-chip', 'aria-pressed': filtro === f[0] ? 'true' : 'false', texto: f[1] });
+        b.addEventListener('click', function () { filtro = f[0]; lista(); });
+        fi.appendChild(b);
+      });
+      var no = $('conteudo'); AL.limpar(no);
+      var itens = r.pedidos.filter(function (p) { return filtro === 'todas' || p.status === 'recebida' || p.status === 'em_analise'; });
+      if (!itens.length) { no.appendChild(el('p', { classe: 'al-vazio', texto: filtro === 'abertas' ? 'Nenhuma solicitação aberta.' : 'Nenhuma solicitação ainda.' })); return; }
+      var ul = el('ul', { classe: 'al-lista' });
+      itens.forEach(function (p) {
+        var li = el('li', { classe: 'al-item tr-trilha' }), b = el('button', { type: 'button', classe: 'tr-abrir' });
+        b.appendChild(el('h3', { texto: p.titulo }));
+        b.appendChild(el('p', { classe: 'meta', texto: p.tipo_rotulo + ' · ' + p.origem + (r.todos || !p.meu ? ' · ' + p.solicitante : '') + ' · ' + p.quando }));
+        b.appendChild(pilula(p));
+        b.addEventListener('click', function () { location.hash = p.id; });
+        li.appendChild(b); ul.appendChild(li);
+      });
+      no.appendChild(ul);
+    }).catch(erroAviso);
+  }
+
+  /* ───── Nova solicitação ───── */
+  function lerArquivo(arq) {
+    return new Promise(function (ok, nao) {
+      if (!arq) { ok(''); return; }
+      if (arq.size > MAXANEXO) { nao({ mensagem: 'O comprovante passa de 8 MB. Envie uma foto menor ou um PDF mais leve.' }); return; }
+      var r = new FileReader();
+      r.onload = function () { ok(String(r.result).split(',')[1] || ''); };
+      r.onerror = function () { nao({ mensagem: 'Não consegui ler o arquivo.' }); };
+      r.readAsDataURL(arq);
+    });
+  }
+
+  function nova() {
+    AL.esconder($('aviso')); AL.limpar($('acoes')); AL.limpar($('filtros'));
+    $('sub').textContent = 'Nova solicitação';
+    var v = $('voltar'); AL.limpar(v);
+    var volta = el('button', { type: 'button', classe: 'al-link', texto: '‹ Solicitações' }); volta.addEventListener('click', function () { location.hash = ''; }); v.appendChild(volta);
+    return carregarOpcoes().then(function (op) {
+      var no = $('conteudo'); AL.limpar(no);
+      if (!op.pode) { no.appendChild(el('p', { classe: 'al-vazio', texto: 'Você não tem acesso a esta função.' })); return; }
+      var form = el('div', { classe: 'confirma mt-form sl-form' }), campos = el('div', {}), erro = el('p', { classe: 'meta', style: 'color:#ff9d96', texto: '' });
+      function campo(rotulo, ctrl, dica) { var c = el('div', { classe: 'al-campo' }, [el('label', { texto: rotulo }), ctrl]); if (dica) c.appendChild(el('p', { classe: 'meta', texto: dica })); return c; }
+      var selTipo = el('select', { 'aria-label': 'Tipo de solicitação' }, [el('option', { value: '', texto: 'Escolha o tipo' })].concat(op.tipos.map(function (t) { return el('option', { value: t.id, texto: t.rotulo }); })));
+      var selOrigem = null;
+      form.appendChild(campo('Tipo de solicitação', selTipo));
+      if (op.origens.length > 1) { selOrigem = el('select', { 'aria-label': 'Em nome de' }, op.origens.map(function (o, i) { return el('option', { value: String(i), texto: o.rotulo }); })); form.appendChild(campo('Em nome de', selOrigem)); }
+      form.appendChild(campos);
+      var C = {};
+      function montar() {
+        AL.limpar(campos); C = {};
+        var t = op.tipos.filter(function (x) { return x.id === selTipo.value; })[0];
+        if (!t) return;
+        var f = t.campos;
+        C.titulo = el('input', { type: 'text', maxlength: '100' }); campos.appendChild(campo(t.id === 'espaco' ? 'Motivo da reserva (título)' : 'Título', C.titulo));
+        if (f.espaco) {
+          C.espaco = el('select', { 'aria-label': 'Espaço' }, [el('option', { value: '', texto: 'Escolha o espaço' })]);
+          op.igrejas.forEach(function (ig) {
+            var g = el('optgroup', { label: ig });
+            op.espacos.filter(function (e) { return e.igreja === ig; }).forEach(function (e) { g.appendChild(el('option', { value: e.id, texto: e.nome })); });
+            if (g.children.length) C.espaco.appendChild(g);
+          });
+          campos.appendChild(campo('Espaço', C.espaco));
+        }
+        if (f.igreja !== undefined) { C.igreja = el('select', { 'aria-label': 'Unidade' }, [el('option', { value: '', texto: 'Escolha a unidade' })].concat(op.igrejas.map(function (i) { return el('option', { value: i, texto: i }); }))); campos.appendChild(campo('Unidade', C.igreja)); }
+        if (f.valor) { C.valor = el('input', { type: 'text', inputmode: 'decimal', placeholder: 'Ex.: 250,00' }); campos.appendChild(campo('Valor (R$)', C.valor)); }
+        if (f.data !== undefined) { C.data = el('input', { type: 'date' }); if (t.id !== 'reembolso') C.data.min = hojeIso(); campos.appendChild(campo(ROT_DATA[t.id] || 'Data', C.data)); }
+        if (f.data_fim !== undefined) { C.data_fim = el('input', { type: 'date' }); C.data_fim.min = hojeIso(); campos.appendChild(campo('Até quando (opcional)', C.data_fim)); }
+        if (f.hora_inicio !== undefined) {
+          C.hora_inicio = el('input', { type: 'time' }); C.hora_fim = el('input', { type: 'time' });
+          campos.appendChild(campo('Horário de início' + (f.hora_inicio ? '' : ' (opcional)'), C.hora_inicio)); campos.appendChild(campo('Horário de término' + (f.hora_inicio ? '' : ' (opcional)'), C.hora_fim));
+        }
+        if (f.uso_externo) { C.uso_externo = el('select', { 'aria-label': 'Uso fora da igreja' }, [el('option', { value: '', texto: 'Escolha' }), el('option', { value: 'nao', texto: 'Não, só dentro da igreja' }), el('option', { value: 'sim', texto: 'Sim, será usado fora da igreja' })]); campos.appendChild(campo('Onde será usado', C.uso_externo)); }
+        if (f.onde) {
+          var box = el('div', { classe: 'sl-onde' }); C.onde = [];
+          op.onde.forEach(function (o) { var cb = el('input', { type: 'checkbox', value: o }); C.onde.push(cb); box.appendChild(el('label', { classe: 'sl-op' }, [cb, ' ' + o])); });
+          campos.appendChild(campo('Onde divulgar', box));
+        }
+        C.detalhes = el('textarea', { rows: '5', maxlength: '2000' }); campos.appendChild(campo('Explique o pedido', C.detalhes));
+        if (f.anexo) { C.anexo = el('input', { type: 'file', accept: 'image/*,application/pdf,.pdf' }); campos.appendChild(campo('Comprovante (foto ou PDF, até 8 MB)', C.anexo)); }
+        campos.appendChild(el('button', { type: 'button', classe: 'al-botao verde', id: 'enviar', texto: 'Enviar solicitação', onclick: enviar }));
+        campos.appendChild(erro);
+      }
+      selTipo.addEventListener('change', montar);
+      function enviar() {
+        var b = $('enviar'); erro.textContent = '';
+        var t = op.tipos.filter(function (x) { return x.id === selTipo.value; })[0]; if (!t) return;
+        var d = { tipo: t.id, origem: op.origens[selOrigem ? Number(selOrigem.value) : 0], titulo: C.titulo.value, detalhes: C.detalhes.value };
+        d.origem = { tipo: d.origem.tipo, valor: d.origem.valor };
+        ['valor', 'data', 'data_fim', 'hora_inicio', 'hora_fim', 'uso_externo', 'igreja'].forEach(function (k) { if (C[k]) d[k] = C[k].value; });
+        if (C.espaco) d.id_espaco = C.espaco.value;
+        if (C.onde) d.onde = C.onde.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+        AL.ocupado(b, true, C.anexo && C.anexo.files[0] ? 'Enviando o arquivo...' : 'Enviando...');
+        lerArquivo(C.anexo ? C.anexo.files[0] : null).then(function (b64) {
+          if (C.anexo) { if (!b64) throw { mensagem: 'Anexe o comprovante.' }; d.anexo = b64; }
+          return AL.chamar('solicitacaoEnviar', d);
+        }).then(function (r) { pendenteAviso = r.aviso || ''; location.hash = r.id; })
+          .catch(function (e) { AL.ocupado(b, false); b.textContent = 'Enviar solicitação'; erro.textContent = e.mensagem; });
+      }
+      no.appendChild(form);
+    }).catch(erroAviso);
+  }
+  var pendenteAviso = '';
+
+  /* ───── Detalhe ───── */
+  function linha(rotulo, valor) { return valor ? el('p', {}, [el('b', { texto: rotulo + ': ' }), valor]) : null; }
+
+  function detalhe(id) {
+    AL.limpar($('acoes')); AL.limpar($('filtros'));
+    return AL.chamar('solicitacao', { id: id }).then(function (r) {
+      if (location.hash.replace('#', '') !== id) return;
+      var p = r.pedido; AL.esconder($('aviso'));
+      if (pendenteAviso) { AL.mostrar($('aviso'), 'ok', 'Pedido enviado. ' + pendenteAviso); pendenteAviso = ''; }
+      else if (history.state && history.state.novo) { /* nada */ }
+      var v = $('voltar'); AL.limpar(v);
+      var volta = el('button', { type: 'button', classe: 'al-link', texto: '‹ Solicitações' }); volta.addEventListener('click', function () { location.hash = ''; }); v.appendChild(volta);
+      $('sub').textContent = p.tipo_rotulo;
+      var no = $('conteudo'); AL.limpar(no);
+      var c = el('div', { classe: 'al-item sl-detalhe' });
+      c.appendChild(el('h3', { texto: p.titulo })); c.appendChild(pilula(p));
+      [linha('Em nome de', p.origem), linha('Pedido por', p.solicitante), linha('Enviado em', p.quando), linha('Espaço', p.espaco),
+        linha('Data', dataBr(p.data) + (p.hora_inicio ? ', das ' + p.hora_inicio + ' às ' + p.hora_fim : '')), linha('Até', dataBr(p.data_fim)), linha('Valor', reais(p.valor)),
+        linha('Unidade', p.igreja_local), linha('Onde divulgar', p.onde), linha('Uso fora da igreja', p.uso_externo === 'sim' ? 'Sim' : (p.uso_externo === 'nao' ? 'Não' : '')),
+        linha('Respondido por', p.decidido_por ? p.decidido_por + (p.decidido_em ? ' em ' + p.decidido_em : '') : '')].forEach(function (x) { if (x) c.appendChild(x); });
+      if (p.detalhes) c.appendChild(el('p', { style: 'white-space:pre-wrap;margin-top:12px', texto: p.detalhes }));
+      var bs = el('div', { classe: 'botoes' });
+      if (p.tem_anexo) {
+        var ab = el('button', { type: 'button', classe: 'al-botao pequeno', texto: 'Abrir comprovante' });
+        ab.addEventListener('click', function () {
+          var w = null; try { w = window.open('', '_blank'); } catch (e) { w = null; }
+          AL.ocupado(ab, true, 'Abrindo...');
+          AL.chamar('solicitacaoAnexo', { id: id }).then(function (a) {
+            var bin = atob(a.arquivo), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+            var tipo = /\.pdf$/.test(a.nome) ? 'application/pdf' : (/\.png$/.test(a.nome) ? 'image/png' : 'image/jpeg');
+            var url = URL.createObjectURL(new Blob([u8], { type: tipo }));
+            AL.ocupado(ab, false); ab.textContent = 'Abrir comprovante';
+            if (w) { w.location.href = url; } else { var l = document.createElement('a'); l.href = url; l.download = a.nome; document.body.appendChild(l); l.click(); l.remove(); }
+            setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+          }).catch(function (e) { if (w) w.close(); AL.ocupado(ab, false); ab.textContent = 'Abrir comprovante'; erroAviso(e); });
+        });
+        bs.appendChild(ab);
+      }
+      function decidir(status, rotulo, conf, classe) {
+        var b = el('button', { type: 'button', classe: 'al-botao pequeno ' + classe, texto: rotulo });
+        confirmar(b, rotulo, conf, function () { return AL.chamar('solicitacaoDecidir', { id: id, status: status }).then(function () { return detalhe(id); }); });
+        bs.appendChild(b);
+      }
+      if (p.pode_em_analise) { var ea = el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: 'Colocar em análise' }); ea.addEventListener('click', function () { AL.ocupado(ea, true, 'Salvando...'); AL.chamar('solicitacaoDecidir', { id: id, status: 'em_analise' }).then(function () { return detalhe(id); }).catch(function (e) { AL.ocupado(ea, false); ea.textContent = 'Colocar em análise'; erroAviso(e); }); }); bs.appendChild(ea); }
+      if (p.pode_decidir) { decidir('aprovada', 'Aprovar', 'Confirmar aprovação', 'verde'); decidir('negada', 'Negar', 'Confirmar que nega', 'claro'); }
+      if (p.pode_cancelar) { var cn = el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: 'Cancelar pedido' }); confirmar(cn, 'Cancelar pedido', 'Confirmar cancelamento', function () { return AL.chamar('solicitacaoCancelar', { id: id }).then(function () { return detalhe(id); }); }); bs.appendChild(cn); }
+      c.appendChild(bs);
+      no.appendChild(c);
+      var h = el('div', { classe: 'al-item' }); h.appendChild(el('h3', { texto: 'Histórico' }));
+      var ul = el('ul', { classe: 'sl-hist' });
+      r.historico.forEach(function (x) { ul.appendChild(el('li', { texto: x.quando + ' · ' + x.autor + ' · ' + x.acao + (x.status ? ' (' + x.status + ')' : '') })); });
+      h.appendChild(ul); no.appendChild(h);
+    }).catch(function (e) { if (e.erro === 'nao_encontrado') { location.hash = ''; return; } erroAviso(e); });
+  }
+
+  function rota() {
+    var h = location.hash.replace('#', '');
+    if (h === 'nova') return nova();
+    if (/^P\d+$/.test(h)) return detalhe(h);
+    return lista();
+  }
+  window.addEventListener('hashchange', rota);
+  AL.exigirSessao().then(function (u) { AL.barra($('barra'), u, 'solicitacoes'); return rota(); }).catch(erroAviso);
+})();
+</script>
+</body>
+</html>

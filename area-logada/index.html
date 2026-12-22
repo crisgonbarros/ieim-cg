@@ -42,6 +42,7 @@
 <a class="al-bloco alerta" id="bAdmin" href="/area-logada/administracao/" hidden><h2>Administração</h2><b id="tAdmin" class="carrega"><span class='al-esp' role='status'><svg class='al-giro' viewBox='0 0 24 24' aria-hidden='true'><path d='M21 12a9 9 0 1 1-3-6.7'/><path d='M21 3.5V8h-4.5'/></svg><span>Carregando</span><i class='al-pts' aria-hidden='true'><b>.</b><b>.</b><b>.</b></i></span></b><p id="dAdmin"></p><span class="mais">Abrir administração</span></a>
 <a class="al-bloco alerta" id="bOracao" href="/area-logada/oracao/" hidden><h2>Pedidos de oração</h2><b id="tOracao" class="carrega"><span class='al-esp' role='status'><svg class='al-giro' viewBox='0 0 24 24' aria-hidden='true'><path d='M21 12a9 9 0 1 1-3-6.7'/><path d='M21 3.5V8h-4.5'/></svg><span>Carregando</span><i class='al-pts' aria-hidden='true'><b>.</b><b>.</b><b>.</b></i></span></b><p id="dOracao"></p><span class="mais">Ver pedidos</span></a>
 <a class="al-bloco" id="bMsgs" href="/area-logada/mensagens/"><h2>Mensagens</h2><b id="tMsgs">Ver mensagens</b><p id="dMsgs">Comunicados da igreja e dos seus ministérios.</p></a>
+<a class="al-bloco" id="bSol" href="/area-logada/solicitacoes/" hidden><h2>Solicitações</h2><b id="tSol"></b><p id="dSol"></p></a>
 <a class="al-bloco alerta" id="bPart" href="/area-logada/participantes/" hidden><h2>Participantes</h2><b id="tPart"></b><p>Aguardando a sua aprovação.</p></a>
 <a class="al-bloco" id="bAniv" href="/area-logada/aniversariantes/"><h2>Aniversariantes de hoje</h2><ul id="lAniv"><li class="carrega"><span class='al-esp' role='status'><svg class='al-giro' viewBox='0 0 24 24' aria-hidden='true'><path d='M21 12a9 9 0 1 1-3-6.7'/><path d='M21 3.5V8h-4.5'/></svg><span>Carregando</span><i class='al-pts' aria-hidden='true'><b>.</b><b>.</b><b>.</b></i></span></li></ul><span class="mais">Ver aniversariantes</span></a>
 <a class="al-bloco" href="/area-logada/como-voce-esta/"><h2>Cuidado pastoral</h2><b>Como você está hoje?</b><p>Conte aos pastores como você está se sentindo.</p></a>
@@ -106,6 +107,12 @@
         $('tMsgs').textContent = nm ? plural(nm, 'mensagem nova', 'mensagens novas') : 'Nenhuma mensagem nova';
         $('dMsgs').textContent = nm ? 'Toque para ler.' : 'Você está em dia.';
         if (nm) $('bMsgs').classList.add('alerta');
+      }
+      if (u.pedir || u.verPedidos) {
+        $('bSol').hidden = false;
+        var na = Number(r.pedidosAbertos) || 0;
+        if (u.verPedidos && na) { $('tSol').textContent = plural(na, 'solicitação aguardando', 'solicitações aguardando'); $('dSol').textContent = 'Toque para ver e responder.'; $('bSol').classList.add('alerta'); }
+        else { $('tSol').textContent = u.pedir ? 'Fazer ou acompanhar pedidos' : 'Nenhuma solicitação aguardando'; $('dSol').textContent = u.pedir ? 'Reserva de espaço, compras, verbas e mais.' : 'Tudo em dia por aqui.'; }
       }
       if (r.participacoes) { $('bPart').hidden = false; $('tPart').textContent = plural(r.participacoes, 'pessoa quer participar', 'pessoas querem participar'); }
       if (u.admin && (u.admin.aprovar || u.admin.validar)) {
