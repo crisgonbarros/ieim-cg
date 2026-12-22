@@ -31,6 +31,7 @@
     pix: svg('<rect x="3.2" y="6" width="17.6" height="12.5" rx="3"/><path d="M3.2 10.2h17.6"/><path d="M16.2 14.4h1.6"/>'),
     administracao: svg('<path d="M12 3.4 19 6v5.4c0 4.3-2.9 7.7-7 9.2-4.1-1.5-7-4.9-7-9.2V6z"/><path d="m9 12 2.2 2.2L15.2 10"/>'),
     meusdados: svg('<circle cx="12" cy="8.6" r="3.6"/><path d="M4.8 20c.6-3.8 3.4-5.8 7.2-5.8s6.6 2 7.2 5.8"/>'),
+    sugestoes: svg('<path d="M9.5 18.5h5M10 21h4"/><path d="M12 3.2a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.1v.4h5v-.4c0-.8.4-1.5 1.1-2.1A6 6 0 0 0 12 3.2z"/>'),
     mensagens: svg('<rect x="3.5" y="5.5" width="17" height="13" rx="2.4"/><path d="m4.5 7.5 7.5 5.6 7.5-5.6"/>'),
     participantes: svg('<circle cx="9" cy="8.6" r="3"/><path d="M3.6 19c.5-3.2 2.7-4.8 5.4-4.8s4.9 1.6 5.4 4.8"/><path d="M15.6 6.2a3 3 0 0 1 0 5.6M17.4 14.5c1.9.6 3.1 2.1 3.4 4.5"/>'),
     voltar: svg('<path d="M14.5 5.5 8 12l6.5 6.5"/>'),
@@ -48,6 +49,7 @@
     { id: 'mensagens', href: '/area-logada/mensagens/', txt: 'Mensagens', ic: ICONES.mensagens, msgs: true },
     { id: 'meusdados', href: '/area-logada/meus-dados/', txt: 'Meus dados', ic: ICONES.meusdados },
     { id: 'aniversariantes', href: '/area-logada/aniversariantes/', txt: 'Aniversariantes', ic: ICONES.aniversariantes },
+    { id: 'sugestoes', href: '/area-logada/sugestoes/', txt: 'Sugestões', ic: ICONES.sugestoes },
     { id: 'cuidado', href: '/area-logada/como-voce-esta/', txt: 'Como você está', ic: ICONES.cuidado },
     { id: 'pix', href: '/area-logada/pix/', txt: 'Dízimos e ofertas', ic: ICONES.pix },
     { id: 'participantes', href: '/area-logada/participantes/', txt: 'Participantes', ic: ICONES.participantes, lider: true },
@@ -286,7 +288,7 @@
       var no = document.getElementById('barra');
       if (!no || !AL.token()) return;
       var c = location.pathname.replace(/\/+$/, '').split('/').pop();
-      var atual = { 'area-logada': 'inicio', avisos: 'avisos', aniversariantes: 'aniversariantes', oracao: 'oracao', biblia: 'biblia', 'como-voce-esta': 'cuidado', pix: 'pix', administracao: 'administracao', mensagens: 'mensagens', participantes: 'participantes', 'meus-dados': 'meusdados' }[c] || '';
+      var atual = { 'area-logada': 'inicio', avisos: 'avisos', aniversariantes: 'aniversariantes', oracao: 'oracao', biblia: 'biblia', 'como-voce-esta': 'cuidado', pix: 'pix', sugestoes: 'sugestoes', administracao: 'administracao', mensagens: 'mensagens', participantes: 'participantes', 'meus-dados': 'meusdados' }[c] || '';
       AL.desenharBarra(no, ler('ieim_admin') === '1', atual, ler('ieim_lider') === '1');
     },
 

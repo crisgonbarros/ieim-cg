@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sugestões | IEIM Campo Grande</title>
+<meta name="description" content="Envie uma sugestão à diretoria da IEIM Campo Grande.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#040405">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/area-logada/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="App IEIM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta property="og:title" content="Sugestões | IEIM Campo Grande">
+<meta property="og:description" content="Envie uma sugestão à diretoria da IEIM Campo Grande.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.irmaosmenonitas.com.br/img/og_ieim.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/area-logada/area-logada.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="tem-barra">
+<script src="/menu.js"></script>
+<nav class="al-tabs" id="barra" aria-label="Menu do aplicativo"></nav>
+<main class="al-fundo">
+<div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
+
+
+
+<div class="al-topo largo"><span class="sobre">Área de membros</span><h1>Sugestões</h1><p>Envie uma sugestão à diretoria.</p></div>
+<section class="al-coluna md">
+<div id="aviso" class="al-aviso" hidden role="alert"></div>
+<form id="form" novalidate>
+<div class="al-campo"><label for="assunto">Assunto</label><input id="assunto" type="text" maxlength="100" placeholder="Ex.: Horário do culto"></div>
+<div class="al-campo"><label for="texto">Sua sugestão</label><textarea id="texto" rows="7" maxlength="2000" placeholder="Escreva aqui"></textarea><span class="dica"><span id="cont">0</span> de 2000</span></div>
+<p class="meta">A sugestão vai com o seu nome. Só a diretoria vê quem enviou. A resposta, se houver, vem por fora do aplicativo.</p>
+<button class="al-botao cheio" id="enviar" type="submit">Enviar sugestão</button>
+</form>
+</section>
+</main>
+<footer class="al-rodape">
+<img src="/img/logo_ieim_completo_branco.svg" alt="Igreja Evangélica Irmãos Menonitas" width="150">
+<nav aria-label="Rodapé"><a href="/privacidade/">Privacidade</a><a href="/cookies/">Cookies</a><a href="/termos/">Termos</a></nav>
+<p>Igreja Evangélica Irmãos Menonitas · CNPJ 26.856.633/0001-90<br>Rua Camapuã, 141, Amambaí, Campo Grande/MS · CEP 79008-270</p>
+</footer>
+<script src="/area-logada/area-logada.js"></script>
+<script>
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  $('texto').addEventListener('input', function () { $('cont').textContent = $('texto').value.length; });
+  $('form').addEventListener('submit', function (ev) {
+    ev.preventDefault(); AL.esconder($('aviso'));
+    if ($('assunto').value.trim().length < 3) { AL.mostrar($('aviso'), 'erro', 'Escreva o assunto.'); $('assunto').focus(); return; }
+    if ($('texto').value.trim().length < 5) { AL.mostrar($('aviso'), 'erro', 'Escreva a sua sugestão.'); $('texto').focus(); return; }
+    var b = $('enviar'); AL.ocupado(b, true, 'Enviando...');
+    AL.chamar('sugestaoEnviar', { assunto: $('assunto').value, texto: $('texto').value }).then(function () {
+      $('assunto').value = ''; $('texto').value = ''; $('cont').textContent = '0';
+      AL.ocupado(b, false); AL.mostrar($('aviso'), 'ok', 'Sugestão enviada à diretoria. Obrigado!');
+      $('aviso').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }).catch(function (e) { AL.ocupado(b, false); AL.mostrar($('aviso'), 'erro', e.mensagem); });
+  });
+  AL.exigirSessao().then(function (u) { AL.barra($('barra'), u, 'sugestoes'); }).catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
+})();
+</script>
+</body>
+</html>
