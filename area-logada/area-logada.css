@@ -494,3 +494,8 @@ input[type=radio]:focus-visible{outline:3px solid #9fb4ff;outline-offset:2px}
 .pt-pessoa:first-of-type{border-top:0}
 .pt-pessoa .botoes{display:flex;gap:8px}
 .md-min{display:flex;gap:10px;align-items:center;padding:6px 0}
+
+.pt-add{margin-top:10px;display:grid;gap:8px}
+.pt-cand{display:grid;gap:4px;max-height:240px;overflow:auto}
+.pt-opcao{display:block;width:100%;text-align:left;padding:12px 14px;min-height:44px;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer}
+.pt-opcao:hover{background:rgba(255,255,255,.14)}

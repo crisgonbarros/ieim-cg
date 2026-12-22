@@ -93,8 +93,36 @@
         if (m.retirar) { var b = el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: 'Retirar' }); retirar(b, m, p); linha.appendChild(el('div', { classe: 'botoes' }, [b])); }
         bloco.appendChild(linha);
       });
+      if (m.adicionar) bloco.appendChild(adicionar(m));
       no.appendChild(bloco);
     });
+  }
+
+  function adicionar(m) {
+    var area = el('div', { classe: 'pt-add' }), abrir = el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: 'Adicionar participante' });
+    abrir.addEventListener('click', function () {
+      abrir.hidden = true;
+      var busca = el('input', { type: 'text', placeholder: 'Procurar pelo nome', 'aria-label': 'Procurar pessoa' }), lista = el('div', { classe: 'pt-cand' }), fecha = el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: 'Fechar', onclick: function () { AL.limpar(area); area.appendChild(abrir); abrir.hidden = false; } });
+      var todos = null;
+      function pintar() {
+        AL.limpar(lista);
+        var q = busca.value.trim().toLowerCase(), l = todos.filter(function (p) { return !q || p.nome.toLowerCase().indexOf(q) !== -1; }).slice(0, 30);
+        if (!l.length) lista.appendChild(el('p', { classe: 'meta', texto: 'Ninguém encontrado.' }));
+        l.forEach(function (p) {
+          var b = el('button', { type: 'button', classe: 'pt-opcao', texto: p.nome + (p.igreja ? ' · ' + p.igreja : '') });
+          b.addEventListener('click', function () {
+            AL.ocupado(b, true, 'Adicionando...');
+            AL.chamar('participanteAdicionar', { id_usuario: p.id, id_ministerio: m.id }).then(carregar).catch(function (e) { AL.ocupado(b, false); b.textContent = p.nome; AL.mostrar($('aviso'), 'erro', e.mensagem); });
+          });
+          lista.appendChild(b);
+        });
+      }
+      AL.limpar(area); area.appendChild(busca); area.appendChild(lista); area.appendChild(fecha);
+      lista.appendChild(el('p', { classe: 'meta', texto: 'Carregando...' }));
+      AL.chamar('participanteCandidatos', { id_ministerio: m.id }).then(function (r) { todos = r.pessoas; pintar(); busca.addEventListener('input', pintar); busca.focus(); })
+        .catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
+    });
+    area.appendChild(abrir); return area;
   }
 
   function carregar() {
