@@ -61,7 +61,7 @@
   var NIVEIS = [['pastor(a)', 'Pastor(a)'], ['diretoria', 'Diretoria'], ['lider', 'Líder de ministério'], ['membro', 'Membro'], ['visitante', 'Visitante ou frequentador']];
 
   function niveisTexto(f) {
-    if (f.perfisDet && f.perfisDet.length) return f.perfisDet.map(AL.rotuloPerfil).join(' · ');
+    if (f.perfisDet && f.perfisDet.length) return AL.comMembro(f.perfisDet).map(AL.rotuloPerfil).join(' · ');
     return rotuloTipo[f.tipo] || f.tipo;
   }
   function meta(f) {
@@ -81,7 +81,7 @@
     var raiz = AL.el('div', { classe: 'al-niveis' }), caixas = {}, selects = {}, blocoMin = AL.el('div', { classe: 'al-checks' }), marcados = {};
     ((inicial && inicial.ministeriosIds) || []).forEach(function (id) { marcados[id] = true; });
     var atuais = {};
-    ((inicial && inicial.perfisDet) || []).forEach(function (p) { if (p.perfil !== 'master') atuais[p.perfil] = p.cargo; });
+    AL.comMembro((inicial && inicial.perfisDet) || []).forEach(function (p) { if (p.perfil !== 'master') atuais[p.perfil] = p.cargo; });
     NIVEIS.forEach(function (n) {
       var cx = AL.el('input', { type: 'checkbox', value: n[0] }); cx.checked = atuais[n[0]] !== undefined; caixas[n[0]] = cx;
       var linha = AL.el('label', { classe: 'al-nivel' }, [cx, ' ' + n[1]]);
@@ -95,6 +95,7 @@
       cx.addEventListener('change', function () {
         if (selects[n[0]]) selects[n[0]].hidden = !cx.checked;
         if (n[0] === 'lider') blocoMin.hidden = !cx.checked;
+        if (cx.checked && (n[0] === 'pastor(a)' || n[0] === 'diretoria' || n[0] === 'lider')) caixas.membro.checked = true;
         if (cx.checked) {
           if (n[0] === 'visitante') { ['pastor(a)', 'diretoria', 'lider', 'membro'].forEach(function (o) { caixas[o].checked = false; caixas[o].dispatchEvent(new Event('change')); }); }
           else if (caixas.visitante.checked) { caixas.visitante.checked = false; }

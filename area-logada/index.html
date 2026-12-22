@@ -65,7 +65,7 @@
     AL.barra($('barra'), u, 'inicio');
     $('ola').textContent = 'Olá, ' + AL.primeiroNome(u.nome);
     $('igr').textContent = u.igreja ? 'Igreja ' + u.igreja : '';
-    u.perfis.forEach(function (p) { $('chips').appendChild(AL.el('span', { classe: 'al-chip', texto: AL.rotuloPerfil(p) })); });
+    AL.comMembro(u.perfis).forEach(function (p) { $('chips').appendChild(AL.el('span', { classe: 'al-chip', texto: AL.rotuloPerfil(p) })); });
     if (u.validacao === 'pendente') { $('faixa').hidden = false; $('faixa').textContent = 'A diretoria ainda vai confirmar o seu cadastro de membro. Enquanto isso, você já pode usar a área normalmente.'; }
     if (u.validacao === 'recusado') { $('faixa').hidden = false; $('faixa').textContent = 'O seu cadastro está como visitante/frequentador. Para ajustar, fale com a diretoria.'; }
     AL.parabens(u);

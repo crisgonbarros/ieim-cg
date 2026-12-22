@@ -290,6 +290,14 @@
       AL.desenharBarra(no, ler('ieim_admin') === '1', atual, ler('ieim_lider') === '1');
     },
 
+    /* Quem é pastor, da diretoria ou líder também é membro: acrescenta o "Membro" na exibição. */
+    comMembro: function (perfis) {
+      perfis = perfis || [];
+      var tem = function (n) { return perfis.some(function (p) { return p.perfil === n; }); };
+      if (tem('membro') || !(tem('pastor(a)') || tem('diretoria') || tem('lider'))) return perfis;
+      return perfis.concat([{ perfil: 'membro', cargo: '' }]);
+    },
+
     rotuloPerfil: function (p) {
       var nomes = { master: 'Administrador', 'pastor(a)': 'Pastor(a)', diretoria: 'Diretoria', lider: 'Líder', membro: 'Membro', visitante: 'Visitante' };
       var base = nomes[p.perfil] || p.perfil;

@@ -165,7 +165,7 @@
 
   function blocoNiveis() {
     var b = bloco('Seus níveis na igreja'), chips = el('div', { classe: 'md-chips' });
-    D.perfis.forEach(function (p) { chips.appendChild(el('span', { classe: 'al-tag ok', texto: AL.rotuloPerfil(p) })); });
+    AL.comMembro(D.perfis).forEach(function (p) { chips.appendChild(el('span', { classe: 'al-tag ok', texto: AL.rotuloPerfil(p) })); });
     b.appendChild(chips);
     if (D.ministerios.length) b.appendChild(el('p', { classe: 'meta', texto: 'Líder de: ' + D.ministerios.join(', ') }));
     b.appendChild(el('p', { classe: 'meta', texto: 'Os níveis são definidos pela diretoria. Se algo estiver errado, fale com ela.' }));
