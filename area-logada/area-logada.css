@@ -501,3 +501,15 @@ input[type=radio]:focus-visible{outline:3px solid #9fb4ff;outline-offset:2px}
 .pt-opcao:hover{background:rgba(255,255,255,.14)}
 .pt-opcao{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pt-pessoa>span{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* v2.11: materiais */
+.mt-filtros{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;-webkit-overflow-scrolling:touch}
+.mt-chip{flex:none;min-height:40px;padding:8px 16px;border-radius:20px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:14.5px;cursor:pointer;white-space:nowrap}
+.mt-chip[aria-pressed=true]{background:#fff;color:#16181d;font-weight:700}
+.mt-video{margin-top:12px;position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
+.mt-video[hidden]{display:none}
+.mt-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mt-form{margin-top:12px}
+.mt-form textarea,.mt-form select,.mt-form input[type=text],.mt-form input[type=url]{width:100%}
+#acoes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#acoes>div{flex-basis:100%}

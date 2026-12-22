@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Materiais | IEIM Campo Grande</title>
+<meta name="description" content="Materiais de estudo e documentos da diretoria da IEIM Campo Grande.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#040405">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/area-logada/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="App IEIM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta property="og:title" content="Materiais | IEIM Campo Grande">
+<meta property="og:description" content="Materiais de estudo e documentos da diretoria da IEIM Campo Grande.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.irmaosmenonitas.com.br/img/og_ieim.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/area-logada/area-logada.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="tem-barra">
+<script src="/menu.js"></script>
+<nav class="al-tabs" id="barra" aria-label="Menu do aplicativo"></nav>
+<main class="al-fundo">
+<div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
+
+
+
+<div class="al-topo largo"><span class="sobre">Área de membros</span><h1>Materiais</h1><p>Estudos e documentos da igreja.</p></div>
+<section class="al-coluna md">
+<div id="aviso" class="al-aviso" hidden role="alert"></div>
+<div class="al-abas" role="tablist" id="abas"></div>
+<div id="acoes"></div>
+<div id="filtros" class="mt-filtros"></div>
+<div id="conteudo"><p class="al-vazio"><span class='al-esp' role='status'><svg class='al-giro' viewBox='0 0 24 24' aria-hidden='true'><path d='M21 12a9 9 0 1 1-3-6.7'/><path d='M21 3.5V8h-4.5'/></svg><span>Carregando</span><i class='al-pts' aria-hidden='true'><b>.</b><b>.</b><b>.</b></i></span></p></div>
+</section>
+</main>
+<footer class="al-rodape">
+<img src="/img/logo_ieim_completo_branco.svg" alt="Igreja Evangélica Irmãos Menonitas" width="150">
+<nav aria-label="Rodapé"><a href="/privacidade/">Privacidade</a><a href="/cookies/">Cookies</a><a href="/termos/">Termos</a></nav>
+<p>Igreja Evangélica Irmãos Menonitas · CNPJ 26.856.633/0001-90<br>Rua Camapuã, 141, Amambaí, Campo Grande/MS · CEP 79008-270</p>
+</footer>
+<script src="/area-logada/area-logada.js"></script>
+<script>
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var el = AL.el, D = null, secao = 'estudo', filtro = '', painelAberto = null;
+  var NOME = { estudo: 'Estudo', diretoria: 'Diretoria' }, MAX = 10 * 1024 * 1024;
+
+  function abas() {
+    var no = $('abas'); AL.limpar(no);
+    ['estudo', 'diretoria'].forEach(function (s) {
+      var b = el('button', { type: 'button', role: 'tab', 'aria-selected': s === secao ? 'true' : 'false' }, [NOME[s]]);
+      b.addEventListener('click', function () { secao = s; filtro = ''; AL.esconder($('aviso')); desenhar(); });
+      no.appendChild(b);
+    });
+  }
+
+  function lerArquivo(arq) {
+    return new Promise(function (ok, nao) {
+      if (!arq) { ok(''); return; }
+      if (!/\.pdf$/i.test(arq.name) && arq.type !== 'application/pdf') { nao({ mensagem: 'O arquivo precisa ser um PDF.' }); return; }
+      if (arq.size > MAX) { nao({ mensagem: 'O PDF passa de 10 MB. Reduza o arquivo e tente de novo.' }); return; }
+      var r = new FileReader();
+      r.onload = function () { ok(String(r.result).split(',')[1] || ''); };
+      r.onerror = function () { nao({ mensagem: 'Não consegui ler o arquivo.' }); };
+      r.readAsDataURL(arq);
+    });
+  }
+
+  /* Formulário de publicar e de editar. */
+  function formulario(it, aoSalvar, aoFechar) {
+    var caixa = el('div', { classe: 'confirma mt-form' }), erro = el('p', { classe: 'meta', style: 'color:#ff9d96', texto: '' });
+    var tit = el('input', { type: 'text', maxlength: '120', placeholder: 'Título' }); tit.value = it ? it.titulo : '';
+    var desc = el('textarea', { rows: '3', maxlength: '400', placeholder: 'Descrição curta (opcional)' }); desc.value = it ? it.descricao : '';
+    var cat = el('select', { 'aria-label': 'Categoria' }, D.categorias[secao].map(function (c) { return el('option', { value: c, texto: c }); })); if (it) cat.value = it.categoria;
+    var tipo = it ? it.tipo : 'pdf', arq = el('input', { type: 'file', accept: 'application/pdf,.pdf' }), link = el('input', { type: 'url', placeholder: 'Link do vídeo no YouTube', inputmode: 'url' });
+    if (it && it.tipo === 'youtube') link.value = 'https://youtu.be/' + it.youtube;
+    var blocoPdf = el('div', { classe: 'al-campo' }, [el('label', { texto: it ? 'Trocar o arquivo (opcional)' : 'Arquivo PDF (até 10 MB)' }), arq]);
+    var blocoYt = el('div', { classe: 'al-campo' }, [el('label', { texto: 'Vídeo do YouTube' }), link]);
+    function mostrar() { blocoPdf.hidden = tipo !== 'pdf'; blocoYt.hidden = tipo !== 'youtube'; }
+    caixa.appendChild(el('div', { classe: 'al-campo' }, [el('label', { texto: 'Título' }), tit]));
+    caixa.appendChild(el('div', { classe: 'al-campo' }, [el('label', { texto: 'Descrição' }), desc]));
+    caixa.appendChild(el('div', { classe: 'al-campo' }, [el('label', { texto: 'Categoria' }), cat]));
+    if (!it) {
+      var rp = el('input', { type: 'radio', name: 'tipo-mat', value: 'pdf' }), ry = el('input', { type: 'radio', name: 'tipo-mat', value: 'youtube' }); rp.checked = true;
+      [rp, ry].forEach(function (r) { r.addEventListener('change', function () { tipo = r.value; mostrar(); }); });
+      caixa.appendChild(el('div', { classe: 'al-campo' }, [el('label', { style: 'display:inline-flex;gap:8px;margin-right:16px' }, [rp, 'PDF']), el('label', { style: 'display:inline-flex;gap:8px' }, [ry, 'Vídeo do YouTube'])]));
+    }
+    caixa.appendChild(blocoPdf); caixa.appendChild(blocoYt); mostrar();
+    var ok = el('button', { type: 'button', classe: 'al-botao pequeno verde', texto: it ? 'Salvar' : 'Publicar' }), nao = el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: 'Cancelar', onclick: aoFechar });
+    ok.addEventListener('click', function () {
+      erro.textContent = '';
+      if (tit.value.trim().length < 3) { erro.textContent = 'Escreva o título.'; tit.focus(); return; }
+      if (!it && tipo === 'pdf' && !arq.files[0]) { erro.textContent = 'Escolha o arquivo PDF.'; return; }
+      if (tipo === 'youtube' && !link.value.trim()) { erro.textContent = 'Cole o link do vídeo do YouTube.'; link.focus(); return; }
+      AL.ocupado(ok, true, tipo === 'pdf' && arq.files[0] ? 'Enviando o arquivo...' : 'Salvando...');
+      lerArquivo(tipo === 'pdf' ? arq.files[0] : null).then(function (b64) {
+        var d = { titulo: tit.value, descricao: desc.value, categoria: cat.value };
+        if (tipo === 'pdf' && b64) d.arquivo = b64;
+        if (tipo === 'youtube') d.youtube = link.value;
+        return aoSalvar(d, tipo);
+      }).then(function () { carregar(); }).catch(function (e) { AL.ocupado(ok, false); ok.textContent = it ? 'Salvar' : 'Publicar'; erro.textContent = e.mensagem; });
+    });
+    caixa.appendChild(el('div', { classe: 'botoes' }, [ok, nao])); caixa.appendChild(erro);
+    return caixa;
+  }
+
+  function abrirPdf(it, b) {
+    var w = null; try { w = window.open('', '_blank'); } catch (e) { w = null; }
+    AL.ocupado(b, true, 'Abrindo...');
+    AL.chamar('materialArquivo', { id: it.id }).then(function (r) {
+      var bin = atob(r.arquivo), u8 = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([u8], { type: 'application/pdf' }));
+      AL.ocupado(b, false); b.textContent = 'Abrir PDF';
+      if (w) { w.location.href = url; }
+      else { var a = document.createElement('a'); a.href = url; a.download = r.nome; document.body.appendChild(a); a.click(); a.remove(); }
+      setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+    }).catch(function (e) { if (w) w.close(); AL.ocupado(b, false); b.textContent = 'Abrir PDF'; AL.mostrar($('aviso'), 'erro', e.mensagem); });
+  }
+
+  function cartao(it) {
+    var li = el('li', { classe: 'al-item' }), botoes = el('div', { classe: 'botoes' });
+    li.appendChild(el('h3', { texto: it.titulo }));
+    li.appendChild(el('p', { classe: 'meta', texto: it.categoria + ' · ' + (it.tipo === 'pdf' ? 'PDF' : 'Vídeo') + ' · ' + it.por + ' · ' + it.quando }));
+    if (it.descricao) li.appendChild(el('p', { style: 'white-space:pre-wrap', texto: it.descricao }));
+    var video = el('div', { classe: 'mt-video', hidden: 'hidden' });
+    if (it.tipo === 'pdf') {
+      var b = el('button', { type: 'button', classe: 'al-botao pequeno', texto: 'Abrir PDF' }); b.addEventListener('click', function () { abrirPdf(it, b); }); botoes.appendChild(b);
+    } else {
+      var v = el('button', { type: 'button', classe: 'al-botao pequeno', texto: 'Assistir' });
+      v.addEventListener('click', function () {
+        if (video.hidden) {
+          if (!video.firstChild) video.appendChild(el('iframe', { src: 'https://www.youtube-nocookie.com/embed/' + it.youtube, title: it.titulo, allow: 'accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen', allowfullscreen: '', loading: 'lazy', referrerpolicy: 'strict-origin-when-cross-origin' }));
+          video.hidden = false; v.textContent = 'Fechar vídeo';
+        } else { video.hidden = true; AL.limpar(video); v.textContent = 'Assistir'; }
+      });
+      botoes.appendChild(v);
+    }
+    if (it.meu) {
+      var ed = el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: 'Editar' });
+      ed.addEventListener('click', function () {
+        var antigo = li.querySelector('.mt-form'); if (antigo) { antigo.remove(); return; }
+        li.appendChild(formulario(it, function (d) { d.id = it.id; return AL.chamar('materialEditar', d); }, function () { var f = li.querySelector('.mt-form'); if (f) f.remove(); }));
+      });
+      var ex = el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: 'Excluir' }), pronto = false;
+      ex.addEventListener('click', function () {
+        if (!pronto) { pronto = true; ex.textContent = 'Confirmar exclusão'; ex.classList.add('perigo'); setTimeout(function () { pronto = false; ex.textContent = 'Excluir'; ex.classList.remove('perigo'); }, 5000); return; }
+        AL.ocupado(ex, true, 'Excluindo...');
+        AL.chamar('materialExcluir', { id: it.id }).then(carregar).catch(function (e) { AL.ocupado(ex, false); ex.textContent = 'Excluir'; AL.mostrar($('aviso'), 'erro', e.mensagem); });
+      });
+      botoes.appendChild(ed); botoes.appendChild(ex);
+    }
+    li.appendChild(botoes); li.appendChild(video);
+    return li;
+  }
+
+  function desenhar() {
+    abas();
+    var acoes = $('acoes'); AL.limpar(acoes);
+    if (D.pode[secao]) {
+      var pub = el('button', { type: 'button', classe: 'al-botao pequeno', texto: 'Publicar material' }), area = el('div', {});
+      pub.addEventListener('click', function () {
+        if (area.firstChild) { AL.limpar(area); return; }
+        area.appendChild(formulario(null, function (d, tipo) { d.secao = secao; d.tipo = tipo; return AL.chamar('materialPublicar', d); }, function () { AL.limpar(area); }));
+      });
+      acoes.appendChild(pub); acoes.appendChild(area);
+    }
+    if (D.master) {
+      var nc = el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: 'Nova categoria' }), areaC = el('div', {});
+      nc.addEventListener('click', function () {
+        if (areaC.firstChild) { AL.limpar(areaC); return; }
+        var inp = el('input', { type: 'text', maxlength: '40', placeholder: 'Nome da categoria' }), er = el('p', { classe: 'meta', style: 'color:#ff9d96', texto: '' });
+        var ok = el('button', { type: 'button', classe: 'al-botao pequeno verde', texto: 'Adicionar' });
+        ok.addEventListener('click', function () {
+          AL.ocupado(ok, true, 'Salvando...');
+          AL.chamar('categoriaAdicionar', { secao: secao, nome: inp.value }).then(function (r) { D.categorias = r.categorias; desenhar(); AL.mostrar($('aviso'), 'ok', 'Categoria adicionada.'); }).catch(function (e) { AL.ocupado(ok, false); ok.textContent = 'Adicionar'; er.textContent = e.mensagem; });
+        });
+        areaC.appendChild(el('div', { classe: 'confirma' }, [inp, el('div', { classe: 'botoes' }, [ok]), er]));
+      });
+      acoes.appendChild(nc); acoes.appendChild(areaC);
+    }
+    var fi = $('filtros'); AL.limpar(fi);
+    var cats = D.categorias[secao];
+    [''].concat(cats).forEach(function (c) {
+      var b = el('button', { type: 'button', classe: 'mt-chip', 'aria-pressed': c === filtro ? 'true' : 'false', texto: c || 'Todas' });
+      b.addEventListener('click', function () { filtro = c; desenhar(); });
+      fi.appendChild(b);
+    });
+    var no = $('conteudo'); AL.limpar(no);
+    var l = D.itens.filter(function (i) { return i.secao === secao && (!filtro || i.categoria === filtro); });
+    if (!l.length) { no.appendChild(el('p', { classe: 'al-vazio', texto: filtro ? 'Nada nesta categoria ainda.' : 'Nada publicado ainda.' })); return; }
+    var ul = el('ul', { classe: 'al-lista' }); l.forEach(function (i) { ul.appendChild(cartao(i)); }); no.appendChild(ul);
+  }
+
+  function carregar() {
+    return AL.chamar('biblioteca').then(function (r) { D = r; AL.esconder($('aviso')); desenhar(); })
+      .catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); $('conteudo').hidden = true; });
+  }
+
+  AL.exigirSessao().then(function (u) { AL.barra($('barra'), u, 'materiais'); return carregar(); }).catch(function (e) { AL.mostrar($('aviso'), 'erro', e.mensagem); });
+})();
+</script>
+</body>
+</html>
