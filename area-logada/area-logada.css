@@ -513,3 +513,13 @@ input[type=radio]:focus-visible{outline:3px solid #9fb4ff;outline-offset:2px}
 .mt-form textarea,.mt-form select,.mt-form input[type=text],.mt-form input[type=url]{width:100%}
 #acoes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 #acoes>div{flex-basis:100%}
+
+/* v2.12: trilhas de estudo */
+.tr-trilha{padding:0}
+.tr-abrir{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:16px;cursor:pointer;min-height:44px}
+.tr-abrir h3{margin:0 0 4px}
+.tr-abrir p{margin:0 0 4px}
+.tr-apres{margin:0 0 16px;opacity:.85}
+.tr-etapas{list-style:none;padding:0;margin:0}
+.tr-material{margin-top:12px}
+.al-botao:disabled{opacity:.4;cursor:default}
