@@ -32,6 +32,7 @@
     administracao: svg('<path d="M12 3.4 19 6v5.4c0 4.3-2.9 7.7-7 9.2-4.1-1.5-7-4.9-7-9.2V6z"/><path d="m9 12 2.2 2.2L15.2 10"/>'),
     meusdados: svg('<circle cx="12" cy="8.6" r="3.6"/><path d="M4.8 20c.6-3.8 3.4-5.8 7.2-5.8s6.6 2 7.2 5.8"/>'),
     sugestoes: svg('<path d="M9.5 18.5h5M10 21h4"/><path d="M12 3.2a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.1v.4h5v-.4c0-.8.4-1.5 1.1-2.1A6 6 0 0 0 12 3.2z"/>'),
+    membros: svg('<circle cx="12" cy="8.5" r="3"/><path d="M5.5 19c.5-3.6 3-5.4 6.5-5.4s6 1.8 6.5 5.4"/><path d="M4 7h2M18 7h2"/>'),
     solicitacoes: svg('<path d="M7 4.5h7.5L19 9v10.5H7z"/><path d="M14.5 4.5V9H19M9.6 13h6.8M9.6 16.2h4.4"/>'),
     ministerio: svg('<circle cx="9" cy="8.5" r="2.7"/><path d="M3.8 18.5c.4-3 2.5-4.6 5.2-4.6s4.8 1.6 5.2 4.6"/><circle cx="17" cy="9.5" r="2.1"/><path d="M16.2 14.2c2.3-.1 3.8 1.2 4.2 3.6"/>'),
     trilhas: svg('<path d="M5 19c0-3 3-3 3-6s-3-3-3-6a2.5 2.5 0 0 1 5 0c0 3 3 3 3 6s-3 3-3 6"/><circle cx="17" cy="6" r="2.2"/><path d="M17 8.2V14a3 3 0 0 1-3 3"/>'),
@@ -50,6 +51,7 @@
   ];
   // Itens do painel "Mais".
   var MAIS = [
+    { id: 'membros', href: '/area-logada/membros/', txt: 'Membros', ic: ICONES.membros, vm: true },
     { id: 'solicitacoes', href: '/area-logada/solicitacoes/', txt: 'Solicitações', ic: ICONES.solicitacoes, ped: true },
     { id: 'ministerio', href: '/area-logada/ministerio/', txt: 'Meu ministério', ic: ICONES.ministerio, min: true },
     { id: 'trilhas', href: '/area-logada/trilhas/', txt: 'Trilhas de estudo', ic: ICONES.trilhas },
@@ -68,7 +70,7 @@
     MESES: MESES,
     token: function () { return ler('ieim_token'); },
     guardarToken: function (t) { guardar('ieim_token', t); },
-    limparSessao: function () { guardar('ieim_token', null); guardar('ieim_admin', null); guardar('ieim_lider', null); guardar('ieim_ped', null); guardar('ieim_min', null); guardar('ieim_msgs', null); },
+    limparSessao: function () { guardar('ieim_token', null); guardar('ieim_admin', null); guardar('ieim_lider', null); guardar('ieim_ped', null); guardar('ieim_min', null); guardar('ieim_vm', null); guardar('ieim_msgs', null); },
 
     /* Mensagens não lidas: guardado no aparelho só para desenhar a bolinha na barra na hora. */
     guardarMsgs: function (n) {
@@ -254,6 +256,7 @@
         if (i.admin && !admin) return;
         if (i.lider && !lider) return;
         if (i.ped && ler('ieim_ped') !== '1') return;
+        if (i.vm && ler('ieim_vm') !== '1') return;
         if (i.min && ler('ieim_min') !== '1') return;
         var a = item('a', { href: i.href }, i.ic, i.txt);
         if (i.msgs) { var pil = AL.el('b', { classe: 'al-pilula', id: 'al-msgs-n', texto: naoLidas > 99 ? '99+' : String(naoLidas) }); pil.hidden = !naoLidas; a.appendChild(pil); }
@@ -278,7 +281,7 @@
         var primeiro = folha.querySelector('a,button'); if (primeiro) primeiro.focus();
       });
       veu.addEventListener('click', function () { fechar(false); });
-      no.dataset.admin = admin ? '1' : '0'; no.dataset.lider = lider ? '1' : '0'; no.dataset.ped = ler('ieim_ped') === '1' ? '1' : '0'; no.dataset.min = ler('ieim_min') === '1' ? '1' : '0';
+      no.dataset.admin = admin ? '1' : '0'; no.dataset.lider = lider ? '1' : '0'; no.dataset.ped = ler('ieim_ped') === '1' ? '1' : '0'; no.dataset.min = ler('ieim_min') === '1' ? '1' : '0'; no.dataset.vm = ler('ieim_vm') === '1' ? '1' : '0';
     },
 
     limparMais: function () {
@@ -290,8 +293,8 @@
       var admin = !!(u.admin && (u.admin.aprovar || u.admin.validar || u.admin.gerir));
       var lider = !!u.lider;
       var ped = !!(u.pedir || u.verPedidos), min = !!(u.perfis && u.perfis.some(function (p) { return p.perfil === 'lider'; }));
-      guardar('ieim_admin', admin ? '1' : null); guardar('ieim_lider', lider ? '1' : null); guardar('ieim_ped', ped ? '1' : null); guardar('ieim_min', min ? '1' : null);
-      if (no.dataset.admin !== (admin ? '1' : '0') || no.dataset.lider !== (lider ? '1' : '0') || no.dataset.ped !== (ped ? '1' : '0') || no.dataset.min !== (min ? '1' : '0') || !no.firstChild) AL.desenharBarra(no, admin, atual, lider);
+      guardar('ieim_admin', admin ? '1' : null); guardar('ieim_lider', lider ? '1' : null); guardar('ieim_ped', ped ? '1' : null); guardar('ieim_min', min ? '1' : null); guardar('ieim_vm', u.verMembros ? '1' : null);
+      if (no.dataset.admin !== (admin ? '1' : '0') || no.dataset.lider !== (lider ? '1' : '0') || no.dataset.ped !== (ped ? '1' : '0') || no.dataset.min !== (min ? '1' : '0') || no.dataset.vm !== (u.verMembros ? '1' : '0') || !no.firstChild) AL.desenharBarra(no, admin, atual, lider);
     },
 
     /* Barra na hora, sem esperar o servidor. O atalho de Administração vem da última visita; o servidor continua conferindo cada ação. */
@@ -299,7 +302,7 @@
       var no = document.getElementById('barra');
       if (!no || !AL.token()) return;
       var c = location.pathname.replace(/\/+$/, '').split('/').pop();
-      var atual = { 'area-logada': 'inicio', avisos: 'avisos', aniversariantes: 'aniversariantes', oracao: 'oracao', biblia: 'biblia', 'como-voce-esta': 'cuidado', pix: 'pix', sugestoes: 'sugestoes', materiais: 'materiais', trilhas: 'trilhas', solicitacoes: 'solicitacoes', ministerio: 'ministerio', administracao: 'administracao', mensagens: 'mensagens', participantes: 'participantes', 'meus-dados': 'meusdados' }[c] || '';
+      var atual = { 'area-logada': 'inicio', avisos: 'avisos', aniversariantes: 'aniversariantes', oracao: 'oracao', biblia: 'biblia', 'como-voce-esta': 'cuidado', pix: 'pix', sugestoes: 'sugestoes', materiais: 'materiais', trilhas: 'trilhas', membros: 'membros', solicitacoes: 'solicitacoes', ministerio: 'ministerio', administracao: 'administracao', mensagens: 'mensagens', participantes: 'participantes', 'meus-dados': 'meusdados' }[c] || '';
       AL.desenharBarra(no, ler('ieim_admin') === '1', atual, ler('ieim_lider') === '1');
     },
 

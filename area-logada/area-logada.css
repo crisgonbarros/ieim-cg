@@ -541,3 +541,11 @@ input[type=radio]:focus-visible{outline:3px solid #9fb4ff;outline-offset:2px}
 .sl-form input[type=date],.sl-form input[type=time],.sl-form input[type=file]{width:100%}
 .sl-form button.al-botao{margin-top:8px}
 .mn-titulo{margin:24px 0 8px;font-size:18px}
+
+/* v3.1: lista de membros */
+.mb-filtros{display:grid;grid-template-columns:1fr;gap:0 12px}
+@media (min-width:700px){.mb-filtros{grid-template-columns:repeat(3,1fr)}}
+.mb-selo{display:inline-block;margin-left:10px;padding:2px 10px;border-radius:12px;font-size:12.5px;font-weight:700;background:rgba(255,200,90,.28);vertical-align:middle}
+.mb-inativo .bolinha{opacity:.6}
+#contagem{margin:4px 2px 12px}
+.al-item .meta a{color:inherit;text-decoration:underline;text-underline-offset:3px}

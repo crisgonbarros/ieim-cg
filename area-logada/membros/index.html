@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Membros | IEIM Campo Grande</title>
+<meta name="description" content="Lista de membros da IEIM Campo Grande.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#040405">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/area-logada/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="App IEIM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta property="og:title" content="Membros | IEIM Campo Grande">
+<meta property="og:description" content="Lista de membros da IEIM Campo Grande.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.irmaosmenonitas.com.br/img/og_ieim.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/area-logada/area-logada.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="tem-barra">
+<script src="/menu.js"></script>
+<nav class="al-tabs" id="barra" aria-label="Menu do aplicativo"></nav>
+<main class="al-fundo">
+<div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
+
+
+
+<div class="al-topo largo"><span class="sobre">Área de membros</span><h1>Membros</h1><p id="sub">Lista de cadastros ativos.</p></div>
+<section class="al-coluna md">
+<div id="aviso" class="al-aviso" hidden role="alert"></div>
+<div class="al-campo"><label for="busca">Buscar por nome</label><input type="search" id="busca" autocomplete="off" placeholder="Digite um nome"></div>
+<div class="mb-filtros">
+  <div class="al-campo"><label for="fIgreja">Igreja</label><select id="fIgreja"><option value="">Todas</option><option>Centro</option><option>São Conrado</option><option>Los Angeles</option></select></div>
+  <div class="al-campo"><label for="fNivel">Nível</label><select id="fNivel"><option value="">Todos</option><option value="membro">Membro</option><option value="visitante">Visitante</option><option value="lider">Líder</option><option value="diretoria">Diretoria</option><option value="pastor(a)">Pastor(a)</option><option value="master">Administrador</option></select></div>
+  <div class="al-campo"><label for="fInativo">Situação</label><select id="fInativo"><option value="">Todos</option><option value="ativos">Só ativos</option><option value="inativos">Só inativos</option></select></div>
+</div>
+<p id="contagem" class="meta" role="status"></p>
+<div id="conteudo"><p class="al-vazio"><span class='al-esp' role='status'><svg class='al-giro' viewBox='0 0 24 24' aria-hidden='true'><path d='M21 12a9 9 0 1 1-3-6.7'/><path d='M21 3.5V8h-4.5'/></svg><span>Carregando</span><i class='al-pts' aria-hidden='true'><b>.</b><b>.</b><b>.</b></i></span></p></div>
+</section>
+</main>
+<footer class="al-rodape">
+<img src="/img/logo_ieim_completo_branco.svg" alt="Igreja Evangélica Irmãos Menonitas" width="150">
+<nav aria-label="Rodapé"><a href="/privacidade/">Privacidade</a><a href="/cookies/">Cookies</a><a href="/termos/">Termos</a></nav>
+<p>Igreja Evangélica Irmãos Menonitas · CNPJ 26.856.633/0001-90<br>Rua Camapuã, 141, Amambaí, Campo Grande/MS · CEP 79008-270</p>
+</footer>
+<script src="/area-logada/area-logada.js"></script>
+<script>
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var el = AL.el, TODOS = [], PODE = false;
+  function sem(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+
+  function filtrados() {
+    var q = sem($('busca').value.trim()), ig = $('fIgreja').value, nv = $('fNivel').value, si = $('fInativo').value;
+    return TODOS.filter(function (m) {
+      if (q && sem(m.nome).indexOf(q) === -1) return false;
+      if (ig && m.igreja !== ig) return false;
+      if (nv && !AL.comMembro(m.perfisDet).some(function (p) { return p.perfil === nv; })) return false;
+      if (si === 'ativos' && m.inativo) return false;
+      if (si === 'inativos' && !m.inativo) return false;
+      return true;
+    });
+  }
+
+  function linha(m) {
+    var li = el('li', { classe: 'al-item' + (m.inativo ? ' mb-inativo' : '') });
+    var bol = el('span', { classe: 'bolinha', 'aria-hidden': 'true' });
+    if (m.mini) bol.appendChild(el('img', { alt: '', src: 'data:image/jpeg;base64,' + m.mini })); else bol.textContent = String(m.nome || '?').trim().charAt(0).toUpperCase();
+    var nome = el('h3', { texto: m.nome });
+    if (m.inativo) nome.appendChild(el('span', { classe: 'mb-selo', texto: 'Inativo' }));
+    li.appendChild(el('div', { classe: 'linha-nome' }, [bol, nome]));
+    var niveis = AL.comMembro(m.perfisDet).map(AL.rotuloPerfil).join(' · ') || 'Visitante';
+    li.appendChild(el('p', { classe: 'meta', texto: (m.igreja || 'Igreja não informada') + ' · ' + niveis }));
+    if (m.telefone) li.appendChild(el('p', { classe: 'meta' }, [el('a', { href: 'tel:' + m.telefone.replace(/[^\d+]/g, ''), texto: m.telefone })]));
+    if (m.email) li.appendChild(el('p', { classe: 'meta' }, [el('a', { href: 'mailto:' + m.email, texto: m.email })]));
+    if (PODE && !m.perfisDet.every(function (p) { return p.perfil === 'visitante'; }) && !m.perfisDet.some(function (p) { return p.perfil === 'master'; }) && m.perfisDet.length) {
+      var b = el('button', { type: 'button', classe: 'al-botao pequeno claro', texto: m.inativo ? 'Marcar como ativo' : 'Marcar como inativo' }), rot = b.textContent, pronto = false;
+      b.addEventListener('click', function () {
+        if (!m.inativo && !pronto) { pronto = true; b.textContent = 'Confirmar: marcar como inativo'; setTimeout(function () { pronto = false; b.textContent = rot; }, 5000); return; }
+        AL.ocupado(b, true, 'Salvando...');
+        AL.chamar('membroInativo', { id: m.id, inativo: !m.inativo }).then(function (r) { m.inativo = r.inativo; desenhar(); })
+          .catch(function (e) { AL.ocupado(b, false); b.textContent = rot; AL.mostrar($('aviso'), 'erro', e.mensagem); });
+      });
+      li.appendChild(el('div', { classe: 'botoes' }, [b]));
+    }
+    return li;
+  }
+
+  function desenhar() {
+    AL.esconder($('aviso'));
+    var lista = filtrados(), no = $('conteudo'); AL.limpar(no);
+    $('contagem').textContent = lista.length === 1 ? '1 pessoa' : lista.length + ' pessoas';
+    if (!lista.length) { no.appendChild(el('p', { classe: 'al-vazio', texto: 'Ninguém encontrado com esses filtros.' })); return; }
+    var ul = el('ul', { classe: 'al-lista' });
+    lista.forEach(function (m) { ul.appendChild(linha(m)); });
+    no.appendChild(ul);
+  }
+
+  ['busca', 'fIgreja', 'fNivel', 'fInativo'].forEach(function (id) { $(id).addEventListener(id === 'busca' ? 'input' : 'change', desenhar); });
+  AL.exigirSessao().then(function (u) {
+    AL.barra($('barra'), u, 'membros');
+    return AL.chamar('membros');
+  }).then(function (r) { TODOS = r.membros; PODE = r.pode_inativar; desenhar(); })
+    .catch(function (e) { AL.limpar($('conteudo')); AL.mostrar($('aviso'), 'erro', e.mensagem); });
+})();
+</script>
+</body>
+</html>
