@@ -542,9 +542,14 @@
   }
 
   /* ── Planos de leitura: o servidor guarda quem começou e quando; o progresso vem dos capítulos lidos ── */
+  function seqLivros(cods) { var r = []; cods.forEach(function (cd) { var i = achar(cd); for (var c = 1; c <= INDICE[i][2]; c++) r.push([i, c]); }); return r; }
   var PLANOS = [
     { id: 'PROVERBIOS', nome: 'Provérbios', desc: '1 capítulo por dia, durante 31 dias.', dias: 31, seq: function () { var r = [], i = achar('PRO'); for (var c = 1; c <= INDICE[i][2]; c++) r.push([i, c]); return r; } },
-    { id: 'BIBLIA_1_ANO', nome: 'Bíblia em 1 ano', desc: 'De Gênesis a Apocalipse, em ordem, com 3 ou 4 capítulos por dia.', dias: 365, seq: function () { var r = []; INDICE.forEach(function (l, i) { for (var c = 1; c <= l[2]; c++) r.push([i, c]); }); return r; } }
+    { id: 'BIBLIA_1_ANO', nome: 'Bíblia em 1 ano', desc: 'De Gênesis a Apocalipse, em ordem, com 3 ou 4 capítulos por dia.', dias: 365, seq: function () { var r = []; INDICE.forEach(function (l, i) { for (var c = 1; c <= l[2]; c++) r.push([i, c]); }); return r; } },
+    { id: 'JOAO_21', nome: 'Evangelho de João em 21 dias', desc: '1 capítulo por dia, durante 21 dias.', dias: 21, seq: function () { return seqLivros(['JHN']); } },
+    { id: 'EVANGELHOS_30', nome: 'Evangelhos em 30 dias', desc: 'Mateus, Marcos, Lucas e João, com 3 capítulos por dia, durante 30 dias.', dias: 30, seq: function () { return seqLivros(['MAT','MRK','LUK','JHN']); } },
+    { id: 'SALMOS_30', nome: 'Salmos em 30 dias', desc: 'Os 150 salmos, com 5 por dia, durante 30 dias.', dias: 30, seq: function () { return seqLivros(['PSA']); } },
+    { id: 'NT_90', nome: 'Novo Testamento em 90 dias', desc: 'De Mateus a Apocalipse, com cerca de 3 capítulos por dia, durante 90 dias.', dias: 90, seq: function () { return seqLivros(['MAT','MRK','LUK','JHN','ACT','ROM','1CO','2CO','GAL','EPH','PHP','COL','1TH','2TH','1TI','2TI','TIT','PHM','HEB','JAS','1PE','2PE','1JN','2JN','3JN','JUD','REV']); } }
   ];
   var meusPlanos = null, hojeSrv = '';
   function diasDesde(ini) { var a = ini.split('-'), b = hojeSrv.split('-'); return Math.max(0, Math.round((Date.UTC(+b[0], b[1] - 1, +b[2]) - Date.UTC(+a[0], a[1] - 1, +a[2])) / 864e5)); }
@@ -554,7 +559,7 @@
     var d = diasDesde(ini), meta = Math.min(N, Math.ceil((d + 1) * N / p.dias)), amanha = Math.min(N, Math.ceil((d + 2) * N / p.dias));
     var lista, rotulo, frase;
     if (!nao.length) { lista = []; rotulo = ''; frase = 'Plano concluído. Parabéns, você leu tudo!'; }
-    else if (lidosN < meta) { lista = nao.slice(0, Math.min(meta - lidosN, 8)); rotulo = 'Leitura de hoje'; var f = meta - lidosN; frase = f === lista.length && f <= (p.dias === 31 ? 1 : 4) ? '' : 'Faltam ' + plural(f, 'capítulo', 'capítulos') + ' para colocar em dia.'; }
+    else if (lidosN < meta) { lista = nao.slice(0, Math.min(meta - lidosN, 8)); rotulo = 'Leitura de hoje'; var f = meta - lidosN; frase = f === lista.length && f <= Math.ceil(N / p.dias) ? '' : 'Faltam ' + plural(f, 'capítulo', 'capítulos') + ' para colocar em dia.'; }
     else { lista = nao.slice(0, Math.max(1, Math.min(amanha - lidosN, 8))); rotulo = 'Você já leu o de hoje. Quer adiantar?'; frase = lidosN > meta ? 'Você está ' + plural(lidosN - meta, 'capítulo adiantado', 'capítulos adiantados') + '.' : 'Você está em dia.'; }
     if (lidosN < meta && !frase) frase = 'Você está em dia.';
     return { N: N, lidosN: lidosN, lista: lista, rotulo: rotulo, frase: frase, dia: Math.min(p.dias, d + 1) };
