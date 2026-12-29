@@ -862,11 +862,12 @@
     function abrirAjuda() {
       var c = AL.el('div', { classe: 'al-inst-corpo' });
       c.appendChild(item('Ler:', 'toque num livro e depois no capítulo. Use "Anterior" e "Próximo" para seguir a leitura.'));
-      c.appendChild(item('Versão:', 'escolha a versão da Bíblia na caixa "Versão", acima do texto. A sua escolha fica guardada neste aparelho.'));
-      c.appendChild(item('Notas e comparação:', 'o ícone "i" ao lado de um versículo abre uma nota de estudo complementar (não oficial). Em "Comparar versões" você vê até 4 versões lado a lado.'));
+      c.appendChild(item('Versão:', 'toque no nome da versão, logo abaixo de "Bíblia", para trocar. A sua escolha fica guardada neste aparelho.'));
+      c.appendChild(item('Comparar versões:', 'toque em "Comparar versões", na linha acima do texto, para ver o capítulo em até 4 versões lado a lado. Toque nos nomes para marcar e desmarcar.'));
+      c.appendChild(item('Notas de estudo:', 'o ícone "i" ao lado de um versículo abre a nota. Nela também dá para comparar aquele versículo.'));
       c.appendChild(item('Buscar:', 'escreva o livro ou a passagem na busca, por exemplo "Isaías 5:7" ou "Sl 23".'));
-      c.appendChild(item('Anotar e marcar:', 'toque no número do versículo. Você pode escrever uma anotação e escolher uma cor, como um marca-texto. Para anotar o capítulo todo, use "Anotar o capítulo todo" no fim do texto.'));
-      c.appendChild(item('Marcar como lido:', 'no fim do capítulo, toque em "Marcar capítulo como lido". Assim você acompanha o que já leu.'));
+      c.appendChild(item('Anotar e marcar:', 'toque no número do versículo. Você pode escrever uma anotação e escolher uma cor, como um marca-texto; "Tirar marca" remove a cor. Para anotar o capítulo todo, use "Anotar o capítulo todo" no fim do texto.'));
+      c.appendChild(item('Marcar como lido:', 'no fim do capítulo, toque em "Marcar capítulo como lido". Assim você acompanha o que já leu. Na grade de capítulos dá para marcar ou limpar o livro todo.'));
       c.appendChild(item('Botão +:', 'na lista de livros, abre "Minhas anotações" e "Planos de leitura".'));
       c.appendChild(item('Continuar lendo:', 'volta direto ao último capítulo que você abriu neste aparelho.'));
       c.appendChild(AL.el('p', { classe: 'al-inst-nota', texto: 'As suas anotações, cores e leituras são só suas: ninguém mais vê.' }));
