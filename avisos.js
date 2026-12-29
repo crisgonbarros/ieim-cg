@@ -7,6 +7,10 @@
      de, ate     período em que aparece (AAAA-MM-DD, horário de Campo Grande). "de" é opcional
      logo        imagem do logo do evento, na pasta /img/
      logoAltura  altura do logo em px no computador (opcional; padrão 52). No celular fica 80% disso
+     logoAlturaCelular altura do logo em px no celular (opcional; substitui os 80% acima)
+     logoEncostado true: no celular, o logo fica mais perto da borda esquerda (opcional)
+     justoCelular true: em celulares estreitos (até 380 px), a frase usa uma letra um pouco menor e vai
+                 mais perto da borda direita, para caber sem aumentar a faixa (opcional)
      fraseCelular versão curta da frase, só no celular (opcional). Use quando a frase normal deixa o aviso
                  mais alto que os outros no celular: a faixa precisa ter a mesma altura em todos os avisos
      frase       a chamada do aviso (obrigatória). Pode usar {data}: vira a data calculada pela repetição
@@ -62,7 +66,10 @@
       logo: '/img/aviso_app_ieim_tela.webp',
       logoAltura: 56,
       frase: 'Chegou o App IEIM: Bíblia em 9 versões com anotações, planos de leitura e pedidos de oração. Para membros e visitantes.',
-      fraseCelular: 'Chegou o App IEIM: Bíblia com anotações, planos de leitura e oração.',
+      fraseCelular: 'App IEIM: Bíblia com anotações, 9 versões, planos de leitura, pedidos de oração e muito mais!',
+      logoAlturaCelular: 40,
+      logoEncostado: true,
+      justoCelular: true,
       botao: 'Acessar',
       link: '/area-logada/entrar/',
       fundo: 'linear-gradient(90deg, #040405 0%, #17171b 50%, #040405 100%)',
@@ -234,8 +241,9 @@
     + '.fa-pontos button[aria-current="true"]{opacity:1}'
     + '@media (max-width:700px){'
     + '.fa-slide{display:grid;grid-template-columns:auto 1fr;justify-content:stretch;gap:10px 14px;padding:12px 16px 14px;min-height:0}'
-    + '.fa-logo{height:calc(var(--logo-h,52px) * .8)}'
+    + '.fa-logo{height:var(--logo-hc,calc(var(--logo-h,52px) * .8))}.fa-logo.encostado{margin-left:-8px}'
     + '.fa-frase{font-size:.9rem}'
+    + '@media (max-width:380px){.fa-slide.fa-justo .fa-cel{font-size:.86rem;margin-right:-8px}}'
     + '.fa-pc{display:none}.fa-cel{display:block}'
     + '.fa-botao{grid-column:1/-1;justify-content:center;min-height:38px;font-size:.85rem}'
     + '.fa-pontos{left:50%;right:auto;bottom:6px;transform:translateX(-50%)}'
@@ -261,7 +269,7 @@
 
     lista.forEach(function (a, i) {
       var el = document.createElement(a.link ? 'a' : 'div');
-      el.className = 'fa-slide' + (i === 0 ? ' ativo' : '');
+      el.className = 'fa-slide' + (i === 0 ? ' ativo' : '') + (a.justoCelular ? ' fa-justo' : '');
       if (a.link) el.href = a.link;
       if (a.link && a.externo) { el.target = '_blank'; el.rel = 'noopener'; }
       el.style.background = a.fundo || '#000';
@@ -269,7 +277,7 @@
       el.style.color = a.texto || '#fff';
       if (i !== 0) el.setAttribute('aria-hidden', 'true');
       el.innerHTML = (a.foto ? '<img class="fa-foto" src="' + esc(a.foto) + '" alt="" height="80">' : '')
-        + (a.logo ? '<img class="fa-logo" src="' + esc(a.logo) + '" alt=""' + (a.logoAltura ? ' style="--logo-h:' + (+a.logoAltura) + 'px"' : '') + ' height="' + (a.logoAltura || 52) + '">' : '')
+        + (a.logo ? '<img class="fa-logo' + (a.logoEncostado ? ' encostado' : '') + '" src="' + esc(a.logo) + '" alt=""' + (a.logoAltura || a.logoAlturaCelular ? ' style="' + (a.logoAltura ? '--logo-h:' + (+a.logoAltura) + 'px;' : '') + (a.logoAlturaCelular ? '--logo-hc:' + (+a.logoAlturaCelular) + 'px' : '') + '"' : '') + ' height="' + (a.logoAltura || 52) + '">' : '')
         + (a.fraseCelular ? '<p class="fa-frase fa-cel">' + esc(a.fraseCelular) + '</p>' : '')
         + '<p class="fa-frase' + (a.fraseCelular ? ' fa-pc' : '') + '">' + (a.fraseHtml ? a.fraseHtml : esc(a.frase).replace('{data}', '<strong style="color:' + esc(a.destaque || 'inherit') + '">' + esc(a._data || '') + '</strong>').replace('{quando}', a._quando ? rotuloDe(a._quando, a._ordem, esc(a.destaque || 'inherit')) : '')) + '</p>'
         + (a.botao && a.link ? '<span class="fa-botao" style="background:' + esc(a.destaque || '#fff') + ';color:' + esc(a.textoBotao || '#000') + '">' + esc(a.botao) + SETA + '</span>' : '');
