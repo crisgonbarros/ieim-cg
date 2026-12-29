@@ -6,6 +6,9 @@
      nome        nome do aviso (uso interno e leitor de tela)
      de, ate     período em que aparece (AAAA-MM-DD, horário de Campo Grande). "de" é opcional
      logo        imagem do logo do evento, na pasta /img/
+     logoAltura  altura do logo em px no computador (opcional; padrão 52). No celular fica 80% disso
+     fraseCelular versão curta da frase, só no celular (opcional). Use quando a frase normal deixa o aviso
+                 mais alto que os outros no celular: a faixa precisa ter a mesma altura em todos os avisos
      frase       a chamada do aviso (obrigatória). Pode usar {data}: vira a data calculada pela repetição
      repete      repetição automática (opcional). 'domingos-1-2' = aparece desde a segunda-feira
                  antes do 1º domingo do mês até o 2º domingo; {data} mostra o próximo desses domingos.
@@ -52,6 +55,20 @@
       texto: '#F2F0EC',
       destaque: '#6B85AA',
       textoBotao: '#080810'
+    },
+    {
+      nome: 'App IEIM',
+      ate: '2027-01-15',
+      logo: '/img/aviso_app_ieim_tela.webp',
+      logoAltura: 56,
+      frase: 'Chegou o App IEIM: Bíblia em 9 versões com anotações, planos de leitura e pedidos de oração. Para membros e visitantes.',
+      fraseCelular: 'Chegou o App IEIM: Bíblia com anotações, planos de leitura e oração.',
+      botao: 'Acessar',
+      link: '/area-logada/entrar/',
+      fundo: 'linear-gradient(90deg, #040405 0%, #17171b 50%, #040405 100%)',
+      texto: '#FFFFFF',
+      destaque: '#FFFFFF',
+      textoBotao: '#040405'
     },
     {
       nome: 'Grupo de comunicação oficial',
@@ -204,8 +221,9 @@
     + '.fa-foto{position:absolute;right:0;top:0;height:100%;width:auto;pointer-events:none;display:none}'
     + '@media (min-width:1100px){.fa-foto{display:block}}'
     + '.fa-slide>:not(.fa-foto){position:relative;z-index:1}'
-    + '.fa-logo{height:52px;width:auto;flex-shrink:0;display:block}'
+    + '.fa-logo{height:var(--logo-h,52px);width:auto;flex-shrink:0;display:block}'
     + '.fa-frase{font-weight:600;font-size:1rem;line-height:1.35;letter-spacing:.01em}'
+    + '.fa-cel{display:none}'
     + '.fa-botao{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 20px;border-radius:999px;font-weight:700;font-size:.9rem;white-space:nowrap;flex-shrink:0;transition:transform .25s ease,filter .25s ease}'
     + '.fa-botao svg{width:16px;height:16px;transition:transform .25s ease}'
     + 'a.fa-slide:hover .fa-botao{filter:brightness(1.12)}'
@@ -216,8 +234,9 @@
     + '.fa-pontos button[aria-current="true"]{opacity:1}'
     + '@media (max-width:700px){'
     + '.fa-slide{display:grid;grid-template-columns:auto 1fr;justify-content:stretch;gap:10px 14px;padding:12px 16px 14px;min-height:0}'
-    + '.fa-logo{height:42px}'
+    + '.fa-logo{height:calc(var(--logo-h,52px) * .8)}'
     + '.fa-frase{font-size:.9rem}'
+    + '.fa-pc{display:none}.fa-cel{display:block}'
     + '.fa-botao{grid-column:1/-1;justify-content:center;min-height:38px;font-size:.85rem}'
     + '.fa-pontos{left:50%;right:auto;bottom:6px;transform:translateX(-50%)}'
     + '.faixa-avisos.varios .fa-slide{padding-bottom:22px}'
@@ -250,8 +269,9 @@
       el.style.color = a.texto || '#fff';
       if (i !== 0) el.setAttribute('aria-hidden', 'true');
       el.innerHTML = (a.foto ? '<img class="fa-foto" src="' + esc(a.foto) + '" alt="" height="80">' : '')
-        + (a.logo ? '<img class="fa-logo" src="' + esc(a.logo) + '" alt="" height="52">' : '')
-        + '<p class="fa-frase">' + (a.fraseHtml ? a.fraseHtml : esc(a.frase).replace('{data}', '<strong style="color:' + esc(a.destaque || 'inherit') + '">' + esc(a._data || '') + '</strong>').replace('{quando}', a._quando ? rotuloDe(a._quando, a._ordem, esc(a.destaque || 'inherit')) : '')) + '</p>'
+        + (a.logo ? '<img class="fa-logo" src="' + esc(a.logo) + '" alt=""' + (a.logoAltura ? ' style="--logo-h:' + (+a.logoAltura) + 'px"' : '') + ' height="' + (a.logoAltura || 52) + '">' : '')
+        + (a.fraseCelular ? '<p class="fa-frase fa-cel">' + esc(a.fraseCelular) + '</p>' : '')
+        + '<p class="fa-frase' + (a.fraseCelular ? ' fa-pc' : '') + '">' + (a.fraseHtml ? a.fraseHtml : esc(a.frase).replace('{data}', '<strong style="color:' + esc(a.destaque || 'inherit') + '">' + esc(a._data || '') + '</strong>').replace('{quando}', a._quando ? rotuloDe(a._quando, a._ordem, esc(a.destaque || 'inherit')) : '')) + '</p>'
         + (a.botao && a.link ? '<span class="fa-botao" style="background:' + esc(a.destaque || '#fff') + ';color:' + esc(a.textoBotao || '#000') + '">' + esc(a.botao) + SETA + '</span>' : '');
       trilho.appendChild(el);
     });
