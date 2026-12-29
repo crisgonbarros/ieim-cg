@@ -598,3 +598,6 @@ input[type=radio]:focus-visible{outline:3px solid #9fb4ff;outline-offset:2px}
 .bb-vlinha .bb-sobre-ver::after{content:"";position:absolute;inset:-8px}
 .bb-vlinha .bb-sobre-ver svg{width:18px;height:18px}
 .bb-vlinha[hidden]{display:none}
+.al-sobre-linha{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;min-height:38px}
+.al-sobre-linha .sobre{margin:0}
+.al-sobre-linha .al-instalar{margin-top:0}

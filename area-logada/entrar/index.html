@@ -31,7 +31,7 @@
 <div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
 <div class="al-voltar"><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Voltar ao site</a></div>
 
-<div class="al-topo"><span class="sobre">Área de membros</span><h1>Entrar</h1><p>Use o e-mail e a senha do seu cadastro.</p></div>
+<div class="al-topo"><div class="al-sobre-linha"><span class="sobre">Área de membros</span><button type="button" class="al-instalar" id="btnInstalar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Instalar app</button></div><h1>Entrar</h1><p>Use o e-mail e a senha do seu cadastro.</p></div>
 <section class="al-caixa">
 <div id="aviso" class="al-aviso" hidden role="alert"></div>
 <form id="f" novalidate>
@@ -51,6 +51,7 @@
 <script>
 
 (function () {
+  AL.instalar(document.getElementById('btnInstalar'));
   var aviso = document.getElementById('aviso'), email = document.getElementById('email'), senha = document.getElementById('senha'), btn = document.getElementById('enviar');
   AL.verSenha(senha, document.getElementById('ver'));
   if (AL.token()) { AL.chamar('eu').then(function (r) { location.replace(AL.destino(r.usuario)); }).catch(function () { AL.limparSessao(); }); }

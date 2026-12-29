@@ -31,7 +31,7 @@
 <div class="al-luz" aria-hidden="true"></div><div class="al-grao" aria-hidden="true"></div>
 <div class="al-voltar"><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Voltar ao site</a></div>
 
-<div class="al-topo"><span class="sobre">Área de membros</span><h1>Criar cadastro</h1><p id="sub">Primeiro, confirme o seu e-mail.</p></div>
+<div class="al-topo"><div class="al-sobre-linha"><span class="sobre">Área de membros</span><button type="button" class="al-instalar" id="btnInstalar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Instalar app</button></div><h1>Criar cadastro</h1><p id="sub">Primeiro, confirme o seu e-mail.</p></div>
 <section class="al-caixa" id="caixa">
 <div class="al-passos" aria-hidden="true"><span class="on"></span><span id="p2"></span><span id="p3"></span></div>
 <div id="aviso" class="al-aviso" hidden role="alert"></div>
@@ -91,6 +91,7 @@
 
 (function () {
   var $ = function (id) { return document.getElementById(id); };
+  AL.instalar($('btnInstalar'));
   var aviso = $('aviso'), email = '', ticket = '', pre = null, ate = 0;
   function passo(n) {
     ['f1', 'f2', 'f3'].forEach(function (id, i) { $(id).hidden = (i + 1 !== n); });
