@@ -33,7 +33,7 @@
 
 
 
-<div class="al-topo largo"><div class="bb-sobre"><span class="sobre">Leitura</span><button type="button" class="bb-ajuda" aria-label="Como usar a Bíblia" title="Como usar a Bíblia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8"/><path d="M12 17h.01"/></svg></button></div><h1>Bíblia</h1><p id="verNome"></p></div>
+<div class="al-topo largo"><div class="bb-sobre"><span class="sobre">Leitura</span><button type="button" class="bb-ajuda" aria-label="Como usar a Bíblia" title="Como usar a Bíblia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8"/><path d="M12 17h.01"/></svg></button></div><h1>Bíblia</h1><p id="verNome" class="bb-vlinha"><span class="bb-vsel"><span id="verTxt"></span><svg class="bb-vsel-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select id="selVer" aria-label="Versão da Bíblia: toque para trocar"></select></span><button type="button" class="bb-sobre-ver" id="btnSobreVer" hidden aria-label="Notas sobre esta versão" title="Notas sobre esta versão"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg></button></p></div>
 <section class="al-caixa larga bb">
 <div id="aviso" class="al-aviso" hidden role="alert"></div>
 
@@ -42,7 +42,7 @@
 <div class="bb-sug" id="sug" hidden></div>
 </form>
 
-<div class="bb-ver" id="verBar"><label for="selVer">Versão</label><select id="selVer" aria-label="Versão da Bíblia"></select><button type="button" class="bb-sobre-ver" id="btnSobreVer" hidden aria-label="Notas sobre esta versão" title="Notas sobre esta versão"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg></button></div>
+
 
 <div id="vLivros">
 <div class="bb-linha">
@@ -167,7 +167,7 @@
   function gravarPos(v) { try { localStorage.setItem(POS, v); } catch (e) {} }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function achar(cod) { for (var i = 0; i < INDICE.length; i++) if (INDICE[i][0] === cod) return i; return -1; }
-  function mostrar(id) { VIEWS.forEach(function (v) { $(v).hidden = v !== id; }); $('busca').hidden = id === 'vLer' || id === 'vCred' || id === 'vNotas' || id === 'vPlanos' || id === 'vComp'; $('verBar').hidden = !(id === 'vLivros' || id === 'vCaps' || id === 'vLer'); window.scrollTo(0, 0); }
+  function mostrar(id) { VIEWS.forEach(function (v) { $(v).hidden = v !== id; }); $('busca').hidden = id === 'vLer' || id === 'vCred' || id === 'vNotas' || id === 'vPlanos' || id === 'vComp'; $('verNome').hidden = !(id === 'vLivros' || id === 'vCaps' || id === 'vLer'); window.scrollTo(0, 0); }
 
   function carregar(cod, qual) {
     var v = qual || ver, chave = v + '/' + cod;
@@ -199,14 +199,14 @@
     sel.forEach(function (v) { r.appendChild(el('p', '', credDe(v))); });
   }
   function rotular() {
-    $('verNome').textContent = nomeVer(ver) + ' (' + ver + ')';
+    $('verTxt').textContent = nomeVer(ver) + ' (' + ver + ')';
     $('verRod').textContent = credDe(ver);
     $('selVer').value = ver;
     sobreVersao();
   }
   (function () {
     var sel = $('selVer');
-    VERSOES.forEach(function (x) { var o = el('option', '', x[0] + ' · ' + x[1]); o.value = x[0]; sel.appendChild(o); });
+    VERSOES.forEach(function (x) { var o = el('option', '', x[1] + ' (' + x[0] + ')'); o.value = x[0]; sel.appendChild(o); });
     sel.addEventListener('change', function () {
       if (!versaoValida(sel.value)) return;
       ver = sel.value; try { localStorage.setItem(VER_LS, ver); } catch (e) {}
@@ -370,7 +370,7 @@
         var k = comp.indexOf(x[0]); $('compAviso').textContent = '';
         if (k >= 0) { if (comp.length === 1) { $('compAviso').textContent = 'Deixe pelo menos uma versão.'; return; } comp.splice(k, 1); }
         else { if (comp.length >= 4) { $('compAviso').textContent = 'Escolha até 4 versões. Desmarque uma antes.'; return; } comp.push(x[0]); comp.sort(function (a, b) { return ordemVer(a) - ordemVer(b); }); }
-        gravarComp(); chipsComp(); redesenhar();
+        gravarComp(); chipsComp(redesenhar); redesenhar();
       });
       box.appendChild(b);
     });
