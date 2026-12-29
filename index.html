@@ -629,7 +629,7 @@
           </div>
         </article>
 
-        <article class="cartao" id="igreja-sao-conrado" style="--ordem:1">
+        <article class="cartao" id="igreja-sao-conrado" style="--ordem:1" data-desde="2027-01-10">
           <div class="lados">
             <div class="lado frente">
               <img class="marca" src="/img/logo_ieim_simbolo_branco.svg" alt="" aria-hidden="true" width="260" height="172">
@@ -650,8 +650,8 @@
                 <button class="voltar" type="button" aria-label="Voltar para a frente do card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
               </div>
               <ul class="horarios">
-                <li data-dia="3" data-hora="19:30"><span class="dia">Quarta</span><span class="hora">19h30</span><span class="nome">Culto de Oração</span></li>
-                <li data-dia="0" data-hora="09:30"><span class="dia">Domingo</span><span class="hora">9h30</span><span class="nome">Culto da Família</span></li>
+                <li data-dia="4" data-hora="19:30"><span class="dia">Quinta</span><span class="hora">19h30</span><span class="nome">Quinta Profética</span></li>
+                <li data-dia="0" data-hora="19:00"><span class="dia">Domingo</span><span class="hora">19h</span><span class="nome">Culto da Família</span></li>
               </ul>
               <div class="acoes">
                 <a class="botao botao-escuro" href="https://www.google.com/maps/search/?api=1&query=Rua%20Coronel%20Jos%C3%A9%20H%C3%A9lio%20Macedo%20de%20Carvalho%2C%20660%20-%20Jardim%20S%C3%A3o%20Conrado%2C%20Campo%20Grande%20-%20MS" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Como chegar</a>
@@ -968,17 +968,23 @@
     });
 
     // Próximo culto, pelo horário de Campo Grande (UTC-4, sem horário de verão)
+    // data-desde="AAAA-MM-DD" no cartão: os cultos dele só contam a partir dessa data (ex.: volta do recesso)
     function agoraCG() { var n = new Date(); return new Date(n.getTime() + (n.getTimezoneOffset() - 240) * 60000); }
     var NOMES = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
     function horaTexto(h) { var p = h.split(':'); return parseInt(p[0], 10) + 'h' + (p[1] === '00' ? '' : p[1]); }
     function atualizar() {
       var agora = agoraCG(), hoje = agora.getDay(), minAgora = agora.getHours() * 60 + agora.getMinutes();
+      var hojeUTC = Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate());
       cartoes.forEach(function (cartao) {
-        var melhor = null;
+        var melhor = null, inicio = 0;
+        if (cartao.dataset.desde) {
+          var q = cartao.dataset.desde.split('-');
+          inicio = Math.max(0, Math.round((Date.UTC(+q[0], +q[1] - 1, +q[2]) - hojeUTC) / 86400000));
+        }
         cartao.querySelectorAll('.horarios li').forEach(function (li) {
           var dia = parseInt(li.dataset.dia, 10), p = li.dataset.hora.split(':');
           var ini = parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
-          for (var d = 0; d < 8; d++) {
+          for (var d = inicio; d < inicio + 8; d++) {
             if ((hoje + d) % 7 !== dia) continue;
             var dist = d * 1440 + ini - minAgora;
             if (dist < -120) continue;
@@ -992,7 +998,8 @@
         if (melhor.dist <= 0) quando = 'Acontecendo agora';
         else if (melhor.d === 0) quando = 'Hoje, ' + horaTexto(melhor.hora);
         else if (melhor.d === 1) quando = 'Amanhã, ' + horaTexto(melhor.hora);
-        else quando = NOMES[melhor.dia] + ', ' + horaTexto(melhor.hora);
+        else if (melhor.d < 7) quando = NOMES[melhor.dia] + ', ' + horaTexto(melhor.hora);
+        else { var dt = new Date(hojeUTC + melhor.d * 86400000); quando = NOMES[melhor.dia] + ', ' + dt.getUTCDate() + '/' + (dt.getUTCMonth() + 1) + ', ' + horaTexto(melhor.hora); }
         el.querySelector('.proximo-texto').innerHTML = '<strong>' + quando + '</strong> · ' + melhor.nome;
         el.classList.toggle('ao-vivo', melhor.dist <= 0);
         el.hidden = false;
