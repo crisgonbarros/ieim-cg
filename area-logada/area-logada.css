@@ -549,3 +549,44 @@ input[type=radio]:focus-visible{outline:3px solid #9fb4ff;outline-offset:2px}
 .mb-inativo .bolinha{opacity:.6}
 #contagem{margin:4px 2px 12px}
 .al-item .meta a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+/* Seletor de versão da Bíblia */
+.bb-ver{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+.bb-ver label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:700}
+.bb-ver select{flex:1;min-width:0;min-height:46px;font:inherit;font-size:16px;font-weight:600;color:#fff;background:rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/18px;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:11px 44px 11px 20px;-webkit-appearance:none;appearance:none;text-overflow:ellipsis}
+.bb-ver select:focus{outline:none;border-color:#fff;background-color:rgba(255,255,255,.13)}
+.bb-ver select option{color:#111;background:#fff}
+.bb-cred h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--cinza);margin:22px 0 10px}
+
+/* Notas de estudo, comparação */
+.bb-sobre-ver{flex:none;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);border-radius:50%;color:#fff;cursor:pointer}
+.bb-sobre-ver[hidden]{display:none}
+.bb-sobre-ver svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.bb-ni{display:inline-block;vertical-align:.1em;position:relative;margin:0 14px 0 .35em;padding:0;width:20px;height:20px;border:0;background:none;color:var(--azul-claro);opacity:.8;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bb-ni::after{content:"";position:absolute;inset:-12px}
+.bb-ni svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;display:block}
+.bb-ni:hover,.bb-ni[aria-expanded="true"]{opacity:1}
+.bb-ne{display:block;margin:10px 0 14px;padding:14px 16px;border:1px solid rgba(143,190,255,.45);border-radius:14px;background:rgba(143,190,255,.09);font-size:15px;line-height:1.55;text-indent:0;padding-left:16px}
+.bb-ne-rot{margin:0 0 8px!important;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--cinza);font-weight:700}
+.bb-ne h4{margin:0 0 6px;font-size:16px}
+.bb-ne-it+.bb-ne-it{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14)}
+.bb-ne-txt{margin:0 0 8px!important}
+.bb-ne-ref{margin:0 0 8px!important;font-size:13.5px;color:var(--cinza)}
+.bb-ne a{color:var(--azul-claro)}
+.bb-ne .al-botao{margin:2px 8px 8px 0}
+.bb-comp-link{margin-left:auto;font-size:14px}
+.bb-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.bb-chip{min-height:40px;padding:8px 16px;font:inherit;font-weight:700;font-size:14.5px;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.28);border-radius:999px;cursor:pointer}
+.bb-chip[aria-pressed="true"]{background:#fff;color:#14141c;border-color:#fff}
+.bb-comp-aviso{min-height:1.4em;margin:6px 0 10px}
+.bb-cv{padding:14px 0;border-top:1px solid rgba(255,255,255,.14)}
+.bb-cv-n{margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--cinza)}
+.bb-cv-t{margin:0 0 10px;font-size:17px;line-height:1.6}
+.bb-cv-v{display:inline-block;margin-right:6px;font-size:12px;letter-spacing:.06em;color:var(--azul-claro)}
+.bb-cv-aus{color:var(--cinza);font-size:15px}
+.bb-cv-todo{display:inline-block;margin:6px 0 14px;color:var(--azul-claro);font-weight:700}
+.bb-epi{margin:.2rem 0 1rem;font-style:italic;color:inherit;opacity:.82;text-align:center;line-height:1.5}
+.bb-cv-epi{font-style:italic}
+.bb-cred-links{margin:.2rem 0 1rem;padding-left:1.2rem}
+.bb-cred-links li{margin:.25rem 0}
+#compRod p{margin:.3rem 0}

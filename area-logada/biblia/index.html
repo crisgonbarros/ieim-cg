@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bíblia | IEIM Campo Grande</title>
-<meta name="description" content="Bíblia Sagrada, Nova Tradução BibliaTodo (NTB-BR), no aplicativo da IEIM Campo Grande.">
+<meta name="description" content="Bíblia Sagrada em várias versões, no aplicativo da IEIM Campo Grande.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#040405">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="App IEIM">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta property="og:title" content="Bíblia | IEIM Campo Grande">
-<meta property="og:description" content="Bíblia Sagrada, Nova Tradução BibliaTodo (NTB-BR), no aplicativo da IEIM Campo Grande.">
+<meta property="og:description" content="Bíblia Sagrada em várias versões, no aplicativo da IEIM Campo Grande.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://www.irmaosmenonitas.com.br/img/og_ieim.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,7 +33,7 @@
 
 
 
-<div class="al-topo largo"><div class="bb-sobre"><span class="sobre">Leitura</span><button type="button" class="bb-ajuda" aria-label="Como usar a Bíblia" title="Como usar a Bíblia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8"/><path d="M12 17h.01"/></svg></button></div><h1>Bíblia</h1><p>Nova Tradução BibliaTodo (NTB-BR)</p></div>
+<div class="al-topo largo"><div class="bb-sobre"><span class="sobre">Leitura</span><button type="button" class="bb-ajuda" aria-label="Como usar a Bíblia" title="Como usar a Bíblia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8"/><path d="M12 17h.01"/></svg></button></div><h1>Bíblia</h1><p id="verNome"></p></div>
 <section class="al-caixa larga bb">
 <div id="aviso" class="al-aviso" hidden role="alert"></div>
 
@@ -41,6 +41,8 @@
 <input id="q" type="search" placeholder="Buscar livro ou passagem, ex.: Isaías 5:7" aria-label="Buscar livro ou passagem" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false">
 <div class="bb-sug" id="sug" hidden></div>
 </form>
+
+<div class="bb-ver" id="verBar"><label for="selVer">Versão</label><select id="selVer" aria-label="Versão da Bíblia"></select><button type="button" class="bb-sobre-ver" id="btnSobreVer" hidden aria-label="Notas sobre esta versão" title="Notas sobre esta versão"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg></button></div>
 
 <div id="vLivros">
 <div class="bb-linha">
@@ -56,7 +58,7 @@
 <h2 class="bb-grupo">Novo Testamento</h2>
 <div class="bb-grade" id="gNT"></div>
 <div id="progTotal" class="bb-total" hidden><p id="progTxt"></p><button type="button" class="al-botao pequeno claro" id="btnTudo">Recomeçar a leitura da Bíblia toda</button></div>
-<p class="bb-rodape"><a href="#creditos">Créditos e licença do texto</a></p>
+<p class="bb-rodape"><a href="#creditos">Créditos e direitos autorais</a></p>
 </div>
 
 <div id="vCaps" hidden>
@@ -68,14 +70,26 @@
 </div>
 
 <div id="vLer" hidden>
-<p class="bb-trilha"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Livros</a><span class="bb-sep" aria-hidden="true">·</span><a id="lerLivro" href="#"></a></p>
+<p class="bb-trilha"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Livros</a><span class="bb-sep" aria-hidden="true">·</span><a id="lerLivro" href="#"></a><a class="bb-comp-link" id="lnkComp" href="#">Comparar versões</a></p>
 <div class="bb-cab"><h2 class="bb-livro-tit" id="lerTit"></h2><div class="bb-setas" id="lerNav" hidden><a class="bb-seta" id="bAnt_top" href="#" hidden><span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>Anterior</a><a class="bb-seta" id="bProx_top" href="#" hidden>Próximo<span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></span></a></div></div>
 <article class="bb-texto" id="texto" lang="pt-BR"></article>
 <div class="bb-notas" id="notasBox" hidden><h3>Minhas anotações deste capítulo</h3><p class="bb-dica">Toque no número de um versículo para anotar.</p><div id="notasLista"></div><button type="button" class="al-botao pequeno claro" id="btnNotaCap">Anotar o capítulo todo</button></div>
 <div class="bb-lido" id="lidoBox" hidden><button type="button" class="al-botao" id="btnLido">Marcar capítulo como lido</button></div>
 <div class="bb-setas base"><a class="bb-seta" id="bAnt_base" href="#" hidden><span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>Anterior</a><a class="bb-seta" id="bProx_base" href="#" hidden>Próximo<span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></span></a></div>
 <p class="bb-trilha base"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Livros</a><span class="bb-sep" aria-hidden="true">·</span><a id="lerLivro2" href="#"></a></p>
-<p class="bb-rodape">NTB-BR · <a href="#creditos">Créditos</a></p>
+<p class="bb-rodape"><span id="verRod"></span> <a href="#creditos">Créditos e direitos autorais</a></p>
+</div>
+
+<div id="vComp" hidden>
+<p class="bb-trilha"><a id="compVoltar" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Voltar à leitura</a></p>
+<div class="bb-cab"><h2 class="bb-livro-tit" id="compTit"></h2><div class="bb-setas"><a class="bb-seta" id="cAnt" href="#" hidden><span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>Anterior</a><a class="bb-seta" id="cProx" href="#" hidden>Próximo<span class="bb-lado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></span></a></div></div>
+<p class="bb-dica">Escolha até 4 versões para ler lado a lado. Cada versão mantém a sua própria numeração; o que não existe numa versão não é completado com outra.</p>
+<div class="bb-chips" id="compVers" role="group" aria-label="Versões a comparar"></div>
+<p class="bb-dica bb-comp-aviso" id="compAviso" role="status"></p>
+<p><a class="bb-cv-todo" id="compCapitulo" href="#" hidden>Comparar o capítulo todo</a></p>
+<div id="compCorpo"></div>
+<div class="bb-rodape" id="compRod"></div>
+<p class="bb-rodape"><a href="#creditos">Créditos e direitos autorais</a></p>
 </div>
 
 <div id="vPlanos" hidden>
@@ -94,13 +108,32 @@
 
 <div id="vCred" hidden>
 <p class="bb-trilha"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Bíblia</a></p>
-<h2 class="bb-livro-tit">Créditos</h2>
+<h2 class="bb-livro-tit">Créditos e Direitos Autorais</h2>
 <div class="bb-cred">
+<h3>Sobre os textos bíblicos</h3>
+<p>Os textos bíblicos disponibilizados nesta plataforma foram cedidos para uso da igreja, sem fins lucrativos, mediante autorização das respectivas instituições detentoras dos direitos autorais.</p>
+<p>Esta plataforma tem por finalidade facilitar o acesso gratuito às Escrituras Sagradas, incentivar a leitura bíblica, o estudo da Palavra de Deus e o desenvolvimento espiritual.</p>
+<p>Os direitos autorais de cada tradução permanecem reservados aos seus respectivos titulares.</p>
+<h3>Créditos das traduções</h3>
+<div id="credLista"></div>
+<h3>Instituições</h3>
+<ul class="bb-cred-links">
+<li><a href="https://www.sbb.org.br/" target="_blank" rel="noopener">Sociedade Bíblica do Brasil</a></li>
+<li><a href="https://biblias.com.br/" target="_blank" rel="noopener">Sociedade Bíblica Trinitariana do Brasil</a></li>
+<li><a href="https://www.biblica.com/" target="_blank" rel="noopener">Biblica</a></li>
+<li><a href="https://www.mundocristao.com.br/" target="_blank" rel="noopener">Editora Mundo Cristão</a></li>
+<li><a href="https://abbapress.com.br/" target="_blank" rel="noopener">Editora Abba Press</a></li>
+<li><a href="https://www.bibliakingjames.com.br/" target="_blank" rel="noopener">Sociedade Bíblica Ibero-Americana</a></li>
+</ul>
+<h3>NTB-BR</h3>
 <p>Bíblia Sagrada, Nova Tradução BibliaTodo (NTB-BR). Publicada por <a href="https://www.bibliatodo.org/pt/ntb-br/" target="_blank" rel="noopener">BibliaTodo Bible Society</a>, selo editorial da BibliaTodo LLC.</p>
-<p>Texto português NTB-BR © 2026 BibliaTodo LLC, quanto às suas próprias contribuições.</p>
 <p>A NTB-BR é uma tradução feita diretamente do hebraico, do aramaico e do grego. O texto é apresentado sem alterações, com a redação, a numeração e os títulos de seção da edição. Os trechos entre colchetes são leituras que a edição conserva, como Marcos 16:9–20 e João 7:53–8:11.</p>
-<p>Este aplicativo é uma publicação independente da Igreja Evangélica Irmãos Menonitas de Campo Grande. A BibliaTodo não patrocina nem endossa este aplicativo.</p>
 <p><a href="https://www.bibliatodo.org/pt/ntb-br/" target="_blank" rel="noopener">Página oficial da NTB-BR</a></p>
+<h3>Notas de estudo, títulos e epígrafes</h3>
+<p>As notas de estudo que aparecem com o ícone "i" são conteúdo complementar, não oficial das editoras, e não fazem parte do texto bíblico. Os títulos de seção e as epígrafes dos Salmos aparecem separados dos versículos, sem número.</p>
+<h3>Sobre o aplicativo</h3>
+<p>Os textos são apresentados a partir de arquivos digitais revisados. Não são uma edição oficial certificada pelas editoras e podem ter pequenas diferenças de pontuação em relação à edição impressa. O conteúdo bíblico é gratuito e não pode ser comercializado nem redistribuído.</p>
+<p>Este aplicativo é uma publicação independente da Igreja Evangélica Irmãos Menonitas de Campo Grande. Nenhuma das editoras patrocina ou endossa este aplicativo. Na NTLH, a edição agrupa alguns versículos num só bloco (por exemplo, 9-10), e o aplicativo mostra o bloco uma vez.</p>
 </div>
 </div>
 </section>
@@ -118,22 +151,69 @@
   var AT = INDICE.slice(0, 39), NT = INDICE.slice(39);
   var $ = function (id) { return document.getElementById(id); };
   var POS = 'ieim_biblia_pos', cache = {}, seq = 0;
-  var VIEWS = ['vLivros', 'vCaps', 'vLer', 'vCred', 'vNotas', 'vPlanos'];
+  var VERSOES = [
+    ['ARA', 'Almeida Revista e Atualizada'], ['NAA', 'Nova Almeida Atualizada'], ['NVI', 'Nova Versão Internacional'],
+    ['NVT', 'Nova Versão Transformadora'], ['NTLH', 'Nova Tradução na Linguagem de Hoje'], ['ARC', 'Almeida Revista e Corrigida'],
+    ['ACF', 'Almeida Corrigida Fiel'], ['KJA', 'King James Atualizada'], ['NTB-BR', 'Nova Tradução BibliaTodo']
+  ];
+  var VER_LS = 'ieim_biblia_ver';
+  function versaoValida(v) { for (var k = 0; k < VERSOES.length; k++) if (VERSOES[k][0] === v) return true; return false; }
+  function lerVer() { try { var v = localStorage.getItem(VER_LS); if (versaoValida(v)) return v; } catch (e) {} return 'ARA'; }
+  var ver = lerVer();
+  function nomeVer(v) { for (var k = 0; k < VERSOES.length; k++) if (VERSOES[k][0] === v) return VERSOES[k][1]; return v; }
+  var VIEWS = ['vLivros', 'vCaps', 'vLer', 'vCred', 'vNotas', 'vPlanos', 'vComp'];
 
   function lerPos() { try { return localStorage.getItem(POS) || ''; } catch (e) { return ''; } }
   function gravarPos(v) { try { localStorage.setItem(POS, v); } catch (e) {} }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function achar(cod) { for (var i = 0; i < INDICE.length; i++) if (INDICE[i][0] === cod) return i; return -1; }
-  function mostrar(id) { VIEWS.forEach(function (v) { $(v).hidden = v !== id; }); $('busca').hidden = id === 'vLer' || id === 'vCred' || id === 'vNotas' || id === 'vPlanos'; window.scrollTo(0, 0); }
+  function mostrar(id) { VIEWS.forEach(function (v) { $(v).hidden = v !== id; }); $('busca').hidden = id === 'vLer' || id === 'vCred' || id === 'vNotas' || id === 'vPlanos' || id === 'vComp'; $('verBar').hidden = !(id === 'vLivros' || id === 'vCaps' || id === 'vLer'); window.scrollTo(0, 0); }
 
-  function carregar(cod) {
-    if (!cache[cod]) {
-      cache[cod] = fetch('/area-logada/biblia/dados/' + cod + '.json').then(function (r) {
+  function carregar(cod, qual) {
+    var v = qual || ver, chave = v + '/' + cod;
+    if (!cache[chave]) {
+      cache[chave] = fetch('/area-logada/biblia/dados/' + (v === 'NTB-BR' ? '' : v + '/') + cod + '.json').then(function (r) {
         if (!r.ok) throw new Error('x'); return r.json();
-      }).catch(function () { delete cache[cod]; throw new Error('Não consegui carregar este livro. Confira a internet e tente de novo.'); });
+      }).catch(function () { delete cache[chave]; throw new Error('Não consegui carregar este livro. Confira a internet e tente de novo.'); });
     }
-    return cache[cod];
+    return cache[chave];
   }
+  var CRED = {
+    'ACF': 'Texto bíblico: Almeida Corrigida Fiel (ACF). © 1994, 1995, 2007, 2011 Sociedade Bíblica Trinitariana do Brasil e Trinitarian Bible Society. Todos os direitos reservados. Utilizado com autorização.',
+    'ARC': 'Texto bíblico: Almeida Revista e Corrigida (ARC). Copyright © 2009 Sociedade Bíblica do Brasil. Todos os direitos reservados. Utilizado com autorização.',
+    'ARA': 'Texto bíblico: Almeida Revista e Atualizada (ARA). Copyright © 1993 Sociedade Bíblica do Brasil. Todos os direitos reservados. Utilizado com autorização.',
+    'NAA': 'Texto bíblico: Nova Almeida Atualizada (NAA). Copyright © 2017 Sociedade Bíblica do Brasil. Todos os direitos reservados. Utilizado com autorização.',
+    'NTLH': 'Texto bíblico: Nova Tradução na Linguagem de Hoje (NTLH). Copyright © 2000 Sociedade Bíblica do Brasil. Todos os direitos reservados. Utilizado com autorização.',
+    'NVI': 'Texto bíblico: Nova Versão Internacional (NVI), edição 2011. Copyright © 1993, 2000, 2011 Biblica, Inc. Todos os direitos reservados mundialmente. Utilizado com autorização.',
+    'NVT': 'Texto bíblico: Nova Versão Transformadora (NVT). Copyright © 2016 Editora Mundo Cristão. Todos os direitos reservados. Utilizado com autorização.',
+    'KJA': 'Texto bíblico: Bíblia King James Atualizada (KJA). Copyright © 2012 Abba Press e Sociedade Bíblica Ibero-Americana (SBIA). Todos os direitos reservados. Utilizado com autorização.',
+    'NTB-BR': 'Texto bíblico: Nova Tradução BibliaTodo (NTB-BR). Publicada pela BibliaTodo Bible Society. Texto português NTB-BR © 2026 BibliaTodo LLC, quanto às suas próprias contribuições.'
+  };
+  function credDe(v) { return CRED[v] || ''; }
+  function listarCred() {
+    var box = $('credLista'); if (box.childNodes.length) return;
+    VERSOES.forEach(function (x) { var p = el('p', ''); p.appendChild(el('b', '', x[0] + ' · ' + x[1])); p.appendChild(document.createElement('br')); p.appendChild(document.createTextNode(credDe(x[0]))); box.appendChild(p); });
+  }
+  function rodapeComp(sel) {
+    var r = $('compRod'); r.textContent = '';
+    sel.forEach(function (v) { r.appendChild(el('p', '', credDe(v))); });
+  }
+  function rotular() {
+    $('verNome').textContent = nomeVer(ver) + ' (' + ver + ')';
+    $('verRod').textContent = credDe(ver);
+    $('selVer').value = ver;
+    sobreVersao();
+  }
+  (function () {
+    var sel = $('selVer');
+    VERSOES.forEach(function (x) { var o = el('option', '', x[0] + ' · ' + x[1]); o.value = x[0]; sel.appendChild(o); });
+    sel.addEventListener('change', function () {
+      if (!versaoValida(sel.value)) return;
+      ver = sel.value; try { localStorage.setItem(VER_LS, ver); } catch (e) {}
+      rotular(); fecharEditor();
+      if (atual.t === 'ler') viewLer(atual.i, atual.c, 0, window.pageYOffset || 0);
+    });
+  })();
 
   /* ── Leitura marcada (guardada no servidor; cópia no aparelho só para aparecer na hora) ── */
   var USER = '', lidos = {}, LS = 'ieim_biblia_lidos', atual = { t: 'livros' };
@@ -179,6 +259,168 @@
   }
   function redesenhar() {
     if (atual.t === 'livros') pintarLivros(); else if (atual.t === 'caps') pintarCaps(atual.i); else if (atual.t === 'ler') pintarBotao(); else if (atual.t === 'planos') pintarPlanos();
+  }
+
+
+  /* ── Notas de estudo complementares (não oficiais): indicador discreto, abre só quando a pessoa toca ── */
+  var NOTAS_EST = {}, estCap = [], obsVer = [];
+  var ICONE_I = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg>';
+  function notasEstDe(v) {
+    if (v === 'NTB-BR') return Promise.resolve({ n: [], o: [] });
+    if (!NOTAS_EST[v]) {
+      NOTAS_EST[v] = fetch('/area-logada/biblia/dados/notas/' + v + '.json').then(function (r) { if (!r.ok) throw new Error('x'); return r.json(); })
+        .catch(function () { delete NOTAS_EST[v]; return { n: [], o: [] }; });
+    }
+    return NOTAS_EST[v];
+  }
+  function fecharEst() { var b = document.querySelector('.bb-ne'); if (b) b.remove(); var ind = document.querySelectorAll('#texto .bb-ni[aria-expanded="true"]'); for (var k = 0; k < ind.length; k++) ind[k].setAttribute('aria-expanded', 'false'); }
+  function linkFonte(url) {
+    if (!/^https:\/\//.test(url)) return null;
+    var a = el('a', 'bb-ne-fonte', url.replace(/^https:\/\/(www\.)?/, '').split('/')[0]); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a;
+  }
+  function pintarEst() {
+    fecharEst();
+    var velhos = document.querySelectorAll('#texto .bb-ni'); for (var k = 0; k < velhos.length; k++) velhos[k].remove();
+    estCap = [];
+    if (atual.t !== 'ler') return;
+    var cod = INDICE[atual.i][0], c = atual.c, v0 = ver, i0 = atual.i;
+    notasEstDe(v0).then(function (d) {
+      if (atual.t !== 'ler' || ver !== v0 || atual.i !== i0 || atual.c !== c) return;
+      var ant = document.querySelectorAll('#texto .bb-ni'); for (var k = 0; k < ant.length; k++) ant[k].remove();
+      estCap = d.n.filter(function (n) { return n.l === cod && n.c === c; });
+      var vistos = {};
+      estCap.forEach(function (n) {
+        if (vistos[n.v]) return; vistos[n.v] = 1;
+        var sp = document.querySelectorAll('#texto .bb-vs[data-v="' + n.v + '"]'); if (!sp.length) return;
+        var b = el('button', 'bb-ni'); b.type = 'button'; b.dataset.v = n.v; b.setAttribute('aria-expanded', 'false');
+        b.setAttribute('aria-label', 'Nota de estudo do versículo ' + n.v); b.innerHTML = ICONE_I;
+        sp[sp.length - 1].appendChild(b);
+      });
+    });
+  }
+  function abrirEst(v) {
+    var ja = document.querySelector('.bb-ne'), mesmo = ja && ja.dataset.v === String(v);
+    fecharEst(); if (mesmo) return;
+    var lista = estCap.filter(function (n) { return n.v === v; }); if (!lista.length) return;
+    var box = el('div', 'bb-ne'); box.dataset.v = String(v); box.setAttribute('role', 'note');
+    box.appendChild(el('p', 'bb-ne-rot', 'Nota de estudo complementar · não é nota oficial da editora'));
+    lista.forEach(function (n) {
+      var it = el('div', 'bb-ne-it');
+      it.appendChild(el('h4', '', n.t));
+      if (n.f) it.appendChild(el('p', 'bb-ne-ref', 'Versículos ' + v + ' a ' + n.f));
+      it.appendChild(el('p', 'bb-ne-txt', n.x));
+      if (n.r && n.r.length) {
+        var pr = el('p', 'bb-ne-ref', 'Veja também: ');
+        n.r.forEach(function (r, k) {
+          var a = el('a', '', nomeLivro(r[0]) + ' ' + r[1] + ':' + r[2]); a.href = '#' + r[0] + '/' + r[1] + '/' + r[2];
+          if (k) pr.appendChild(document.createTextNode(', ')); pr.appendChild(a);
+        });
+        it.appendChild(pr);
+      }
+      if (n.k && n.k.length) {
+        var bc = el('button', 'al-botao pequeno claro', 'Comparar com ' + n.k.join(' e ')); bc.type = 'button';
+        bc.addEventListener('click', function () {
+          var sel = [ver]; n.k.forEach(function (x) { if (versaoValida(x) && sel.indexOf(x) < 0) sel.push(x); });
+          comp = sel.slice(0, 4); gravarComp(); location.hash = '#comparar/' + INDICE[atual.i][0] + '/' + atual.c + '/' + v;
+        });
+        it.appendChild(bc);
+      }
+      if (n.s && n.s.length) {
+        var pf = el('p', 'bb-ne-ref', 'Fontes consultadas: '), alguma = false;
+        n.s.forEach(function (u) { var a = linkFonte(u); if (a) { if (alguma) pf.appendChild(document.createTextNode(' · ')); pf.appendChild(a); alguma = true; } });
+        if (alguma) it.appendChild(pf);
+      }
+      box.appendChild(it);
+    });
+    var fx = el('button', 'al-botao pequeno claro', 'Fechar nota'); fx.type = 'button'; fx.addEventListener('click', function () { fecharEst(); });
+    box.appendChild(fx);
+    var tr = document.querySelectorAll('#texto .bb-vs[data-v="' + v + '"]'), sp = tr[tr.length - 1];
+    if (sp) sp.parentNode.insertBefore(box, sp.nextSibling);
+    var ind = document.querySelector('#texto .bb-ni[data-v="' + v + '"]'); if (ind) ind.setAttribute('aria-expanded', 'true');
+    mostrarEditor(box);
+  }
+  function sobreVersao() {
+    var b = $('btnSobreVer'), v = ver; b.hidden = true; obsVer = [];
+    notasEstDe(v).then(function (d) { if (ver !== v) return; obsVer = d.o || []; b.hidden = !obsVer.length; });
+  }
+  $('btnSobreVer').addEventListener('click', function () {
+    var c = AL.el('div', { classe: 'al-inst-corpo' });
+    obsVer.forEach(function (o) {
+      c.appendChild(AL.el('p', {}, [AL.el('b', { texto: o.t })]));
+      c.appendChild(AL.el('p', { texto: o.x }));
+      (o.s || []).forEach(function (u) { var a = linkFonte(u); if (a) { var p = AL.el('p', { classe: 'al-inst-nota' }); p.appendChild(document.createTextNode('Fonte consultada: ')); p.appendChild(a); c.appendChild(p); } });
+    });
+    c.appendChild(AL.el('p', { classe: 'al-inst-nota', texto: 'Nota de estudo complementar, não oficial. Não faz parte do texto bíblico.' }));
+    AL.janela('Sobre a ' + ver, c);
+  });
+
+  /* ── Comparar versões: até 4 lado a lado, versículo por versículo, sem completar o que falta ── */
+  var COMP_LS = 'ieim_biblia_comp', comp = null;
+  function lerComp() {
+    try { var a = JSON.parse(localStorage.getItem(COMP_LS) || 'null'); if (Array.isArray(a)) { a = a.filter(versaoValida); if (a.length) return a.slice(0, 4); } } catch (e) {}
+    var base = [ver]; ['ARA', 'NVI', 'NAA', 'NTLH'].forEach(function (x) { if (base.length < 3 && base.indexOf(x) < 0) base.push(x); }); return base;
+  }
+  function gravarComp() { try { localStorage.setItem(COMP_LS, JSON.stringify(comp)); } catch (e) {} }
+  function ordemVer(a) { return VERSOES.map(function (x) { return x[0]; }).indexOf(a); }
+  function chipsComp(redesenhar) {
+    var box = $('compVers'); box.textContent = '';
+    VERSOES.forEach(function (x) {
+      var b = el('button', 'bb-chip', x[0]); b.type = 'button'; b.title = x[1]; b.setAttribute('aria-pressed', String(comp.indexOf(x[0]) >= 0));
+      b.addEventListener('click', function () {
+        var k = comp.indexOf(x[0]); $('compAviso').textContent = '';
+        if (k >= 0) { if (comp.length === 1) { $('compAviso').textContent = 'Deixe pelo menos uma versão.'; return; } comp.splice(k, 1); }
+        else { if (comp.length >= 4) { $('compAviso').textContent = 'Escolha até 4 versões. Desmarque uma antes.'; return; } comp.push(x[0]); comp.sort(function (a, b) { return ordemVer(a) - ordemVer(b); }); }
+        gravarComp(); chipsComp(); redesenhar();
+      });
+      box.appendChild(b);
+    });
+  }
+  function viewComp(i, c, verso) {
+    var l = INDICE[i], minha = ++seq; if (!comp) comp = lerComp();
+    atual = { t: 'comp', i: i, c: c, v: verso }; fecharEditor(); fecharEst();
+    $('compTit').textContent = l[1] + ' ' + c + (verso ? ':' + verso : '');
+    $('compVoltar').href = '#' + l[0] + '/' + c + (verso ? '/' + verso : '');
+    $('compCapitulo').hidden = !verso; $('compCapitulo').href = '#comparar/' + l[0] + '/' + c;
+    var ant = null, prox = null;
+    if (c > 1) ant = [l[0], c - 1]; else if (i > 0) ant = [INDICE[i - 1][0], INDICE[i - 1][2]];
+    if (c < l[2]) prox = [l[0], c + 1]; else if (i < INDICE.length - 1) prox = [INDICE[i + 1][0], 1];
+    [['cAnt', ant], ['cProx', prox]].forEach(function (x) { var a = $(x[0]); a.hidden = !x[1] || !!verso; if (x[1]) a.href = '#comparar/' + x[1][0] + '/' + x[1][1]; });
+    $('compAviso').textContent = '';
+    function desenhar() {
+      var corpo = $('compCorpo'); corpo.textContent = ''; var pc = el('p', 'bb-carregando', ''); pc.appendChild(AL.espera('Carregando')); corpo.appendChild(pc);
+      var sel = comp.slice();
+      Promise.all(sel.map(function (v) { return carregar(l[0], v); })).then(function (livros) {
+        if (minha !== seq || atual.t !== 'comp') return;
+        var mapas = sel.map(function (v, k) {
+          var cap = null; livros[k].c.forEach(function (x) { if (x.n === c) cap = x; });
+          var m = {}, max = 0, ep = cap && cap.e ? cap.e : '';
+          if (cap) cap.v.forEach(function (e) {
+            var a = e[0], z = a; if (e[4]) z = parseInt(String(e[4]).split('-')[1], 10) || a;
+            for (var n = a; n <= z; n++) m[n] = { e: e, a: a }; if (z > max) max = z;
+          });
+          return { v: v, m: m, max: max, ep: ep };
+        });
+        var maxTodos = Math.max.apply(null, mapas.map(function (x) { return x.max; })), de = verso || 1, ate = verso || maxTodos;
+        corpo.textContent = '';
+        if (verso && verso > maxTodos) { corpo.appendChild(el('p', 'bb-nota', 'Nenhuma das versões escolhidas tem o versículo ' + verso + ' neste capítulo.')); return; }
+        for (var n = de; n <= ate; n++) {
+          var sec = el('section', 'bb-cv'); sec.appendChild(el('h3', 'bb-cv-n', 'Versículo ' + n));
+          mapas.forEach(function (mp) {
+            if (n === 1 && mp.ep) { var pe = el('p', 'bb-cv-t bb-cv-epi'); pe.appendChild(el('b', 'bb-cv-v', mp.v + ' (epígrafe)')); pe.appendChild(document.createTextNode(' ' + mp.ep)); sec.appendChild(pe); }
+            var r = mp.m[n], p = el('p', 'bb-cv-t'), b = el('b', 'bb-cv-v', mp.v); p.appendChild(b);
+            if (!r) { p.classList.add('bb-cv-aus'); p.appendChild(el('i', '', ' Este versículo não existe nesta versão.')); }
+            else if (r.a !== n) { p.classList.add('bb-cv-aus'); p.appendChild(el('i', '', ' Texto junto com o versículo ' + r.a + ' (bloco ' + r.e[4] + ').')); }
+            else { if (r.e[4]) b.textContent = mp.v + ' ' + r.e[4]; p.appendChild(document.createTextNode(' ' + r.e[1])); }
+            sec.appendChild(p);
+          });
+          corpo.appendChild(sec);
+        }
+        rodapeComp(sel);
+        if (verso) { var lk = el('a', 'bb-cv-todo', 'Comparar o capítulo todo'); lk.href = '#comparar/' + l[0] + '/' + c; corpo.appendChild(lk); }
+      }).catch(function (e) { if (minha !== seq) return; corpo.textContent = ''; corpo.appendChild(el('p', 'bb-carregando', e.message)); });
+    }
+    chipsComp(desenhar);
+    mostrar('vComp'); desenhar();
   }
 
   /* ── Anotações pessoais ── */
@@ -441,6 +683,7 @@
     (f.p || []).forEach(function (e) { (P[e[0]] = P[e[0]] || []).push(e); });
     (f.s || []).forEach(function (n) { S[n] = 1; });
     var raiz = document.createDocumentFragment(), cur = null, estilo = 0;
+    if (cap.e) raiz.appendChild(el('p', 'bb-epi', cap.e));
     function novo(est, estrofe) {
       cur = est ? el('div', 'bb-q bb-q' + est) : el('p', 'bb-par');
       if (estrofe) cur.classList.add('bb-est');
@@ -454,23 +697,33 @@
       cur.appendChild(sp);
     }
     cap.v.forEach(function (v) {
-      var n = v[0], t = Array.from(v[1]), tit = v[2], sub = v[3];
+      var n = v[0], t = Array.from(v[1]), tit = v[2], sub = v[3], rot = v[4] || n;
       var es = (P[n] || []).slice().sort(function (a, b) { return a[1] - b[1]; });
       if (tit || sub) {
         if (tit) raiz.appendChild(el('h3', 'bb-sec', tit));
         if (sub) raiz.appendChild(el('p', 'bb-sub', sub));
         cur = null;
       }
-      if (!es.length) { juntar(t.join('').trim(), n, n); return; }
+      var ints = v[5];
+      if (ints && ints.length && !es.length) {
+        var p0 = 0;
+        ints.forEach(function (it) {
+          var sg = t.slice(p0, it[0]).join('').trim(); if (sg) juntar(sg, p0 === 0 ? rot : null, n);
+          raiz.appendChild(el('h3', 'bb-sec', it[1])); cur = null; p0 = it[0];
+        });
+        juntar(t.slice(p0).join('').trim(), p0 === 0 ? rot : null, n); return;
+      }
+      if (!es.length) { juntar(t.join('').trim(), rot, n); return; }
       var pos = 0;
       es.forEach(function (e) {
         var off = e[1];
         if (off === 0) { novo(e[2], S[n]); }
-        else { var seg = t.slice(pos, off).join('').trim(); if (seg) juntar(seg, pos === 0 ? n : null, n); novo(e[2], false); }
+        else { var seg = t.slice(pos, off).join('').trim(); if (seg) juntar(seg, pos === 0 ? rot : null, n); novo(e[2], false); }
         pos = off;
       });
-      juntar(t.slice(pos).join('').trim(), pos === 0 ? n : null, n);
+      juntar(t.slice(pos).join('').trim(), pos === 0 ? rot : null, n);
     });
+    if (cap.z) raiz.appendChild(el('h3', 'bb-sec', cap.z));
     return raiz;
   }
 
@@ -482,12 +735,12 @@
     setTimeout(function () { for (var k = 0; k < spans.length; k++) spans[k].classList.remove('bb-dest'); }, 3500);
   }
 
-  function viewLer(i, c, verso) {
+  function viewLer(i, c, verso, manter) {
     var l = INDICE[i], minha = ++seq;
     $('lerTit').textContent = l[1] + ' ' + c;
     $('lerLivro').href = '#' + l[0];
     $('lerLivro').textContent = l[1];
-    $('lerLivro2').href = '#' + l[0]; $('lerLivro2').textContent = l[1];
+    $('lerLivro2').href = '#' + l[0]; $('lerLivro2').textContent = l[1]; $('lnkComp').href = '#comparar/' + l[0] + '/' + c; fecharEst();
     var ant = null, prox = null;
     if (c > 1) ant = [l[0], c - 1]; else if (i > 0) ant = [INDICE[i - 1][0], INDICE[i - 1][2]];
     if (c < l[2]) prox = [l[0], c + 1]; else if (i < INDICE.length - 1) prox = [INDICE[i + 1][0], 1];
@@ -509,9 +762,9 @@
       corpo.textContent = '';
       if (!cap) { corpo.appendChild(el('p', 'bb-carregando', 'Capítulo não encontrado.')); return; }
       corpo.appendChild(montar(cap));
-      $('lerNav').hidden = false; $('lidoBox').hidden = false; $('notasBox').hidden = false; pintarBotao(); carregarNotas(l[0], c, i);
+      $('lerNav').hidden = false; $('lidoBox').hidden = false; $('notasBox').hidden = false; pintarBotao(); carregarNotas(l[0], c, i); pintarEst();
       gravarPos(l[0] + '/' + c);
-      if (verso) irAoVersiculo(corpo, verso);
+      if (verso) irAoVersiculo(corpo, verso); else if (manter) window.scrollTo(0, manter);
       if (prox) carregar(prox[0]).catch(function () {});
     }).catch(function (e) {
       if (minha !== seq) return;
@@ -522,9 +775,14 @@
   function rota() {
     var h = decodeURIComponent(location.hash.replace(/^#/, '')), p = h.split('/');
     limparBusca();
-    if (h === 'creditos') { atual = { t: 'cred' }; mostrar('vCred'); return; }
+    if (h === 'creditos') { atual = { t: 'cred' }; listarCred(); mostrar('vCred'); return; }
     if (h === 'anotacoes') { viewNotas(); return; }
     if (h === 'planos') { viewPlanos(); return; }
+    if (p[0] === 'comparar') {
+      var ic = achar(p[1]), cc = parseInt(p[2], 10);
+      if (ic >= 0 && cc >= 1 && cc <= INDICE[ic][2]) viewComp(ic, cc, parseInt(p[3], 10) || 0); else viewLivros();
+      return;
+    }
     var i = achar(p[0]);
     if (i < 0) { viewLivros(); return; }
     var c = parseInt(p[1], 10);
@@ -604,6 +862,8 @@
     function abrirAjuda() {
       var c = AL.el('div', { classe: 'al-inst-corpo' });
       c.appendChild(item('Ler:', 'toque num livro e depois no capítulo. Use "Anterior" e "Próximo" para seguir a leitura.'));
+      c.appendChild(item('Versão:', 'escolha a versão da Bíblia na caixa "Versão", acima do texto. A sua escolha fica guardada neste aparelho.'));
+      c.appendChild(item('Notas e comparação:', 'o ícone "i" ao lado de um versículo abre uma nota de estudo complementar (não oficial). Em "Comparar versões" você vê até 4 versões lado a lado.'));
       c.appendChild(item('Buscar:', 'escreva o livro ou a passagem na busca, por exemplo "Isaías 5:7" ou "Sl 23".'));
       c.appendChild(item('Anotar e marcar:', 'toque no número do versículo. Você pode escrever uma anotação e escolher uma cor, como um marca-texto. Para anotar o capítulo todo, use "Anotar o capítulo todo" no fim do texto.'));
       c.appendChild(item('Marcar como lido:', 'no fim do capítulo, toque em "Marcar capítulo como lido". Assim você acompanha o que já leu.'));
@@ -617,6 +877,7 @@
 
   window.addEventListener('hashchange', rota);
   $('texto').addEventListener('click', function (ev) {
+    var ni = ev.target.closest && ev.target.closest('.bb-ni'); if (ni) { abrirEst(+ni.dataset.v); return; }
     var n = ev.target.closest && ev.target.closest('.bb-vn'); if (!n) return;
     var sp = n.closest('.bb-vs'); if (sp) abrirEditor(+sp.dataset.v);
   });
@@ -626,6 +887,7 @@
   $('btnLivroLimpar').addEventListener('click', function () { var i = atual.i; confirmar($('capsAcoes'), 'Limpar a marcação de leitura de ' + INDICE[i][1] + '? Os capítulos voltam a aparecer como não lidos.', 'Limpar leitura', function () { limparLivro(i); }); });
   $('btnTudo').addEventListener('click', function () { confirmar($('btnTudo'), 'Recomeçar a leitura da Bíblia toda? Todas as marcações de capítulos lidos serão apagadas.', 'Recomeçar', limparTudo); });
   lerLocal();
+  rotular();
   rota();
   AL.exigirSessao().then(function (u) {
     AL.barra($('barra'), u, 'biblia');
